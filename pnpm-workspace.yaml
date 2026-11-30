@@ -6,7 +6,7 @@ allowBuilds:
   esbuild: false
 minimumReleaseAgeExclude:
   - vite@8.3.8
-  - '@nocoo/basalt@3.6.0'
+  - '@nocoo/basalt@3.6.3'
 onlyBuiltDependencies:
   - '@biomejs/biome'
 overrides:
