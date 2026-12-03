@@ -5,12 +5,12 @@ allowBuilds:
   '@biomejs/biome': true
   esbuild: false
 minimumReleaseAgeExclude:
-  - vite@8.3.8
+  - vite@8.4.0
   - '@nocoo/basalt@3.6.3'
 onlyBuiltDependencies:
   - '@biomejs/biome'
 overrides:
-  vite: "8.3.8"
+  vite: "8.4.0"
   esbuild: "0.28.1"
   # G2 (`pnpm scan:osv`) gates transitive advisories in the lockfile.
   js-yaml: "4.3.2"
