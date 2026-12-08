@@ -1,59 +1,38 @@
 # Meowth
 
-Local Go daemon/CLI (`daemon/cmd/meowthd`, Go + SQLite) and Vite/React/Basalt web dashboard (`apps/dashboard`, shared types in `packages/shared`) for running and observing installed AI agents.
-Docs: [README.md](README.md) · [Overview](docs/01-project-overview.md) · [Docs Index](docs/README.md) · [Local Services](docs/02-agent-workflow.md) · [Retrospective](Retrospective.md)
+Local Go daemon/CLI (`daemon/cmd/meowthd`, Go + SQLite) and Vite/React/Basalt dashboard (`apps/dashboard`, `packages/shared`) for installed AI agents.
+Docs: [README](README.md) · [Overview](docs/01-project-overview.md) · [Docs Index](docs/README.md) · [Local Services](docs/02-agent-workflow.md) · [Retrospective](Retrospective.md)
 
-## Commands
+## Commands & Pitfalls
 
-Run from root with pnpm 11.6.0, Go per `daemon/go.mod`, Node 26.12.1 (matching CI), Bash 4+, and installed scanners. Authoritative scripts and manifests live in `package.json`, `pnpm-workspace.yaml`, and `daemon/go.mod`.
-
-```sh
-pnpm install --frozen-lockfile
-./daemon/meowthd serve         # Local daemon on 127.0.0.1:7040 (reuse if running)
-pnpm dashboard:dev             # Vite HMR on 127.0.0.1:37040 (https://meowth.dev.hexly.ai)
-pnpm daemon:g1                 # Go fmt check, go vet (S1), golangci-lint (S2)
-pnpm dashboard:g1              # TS fmt, Biome lint, tsc (S1), depcruise, source scan (S2)
-pnpm test:hooks                # Hook contract tests (S2)
-pnpm daemon:build              # Build dashboard and embed into daemon/meowthd (B1)
-pnpm daemon:test:cover && pnpm daemon:cover:check          # Go L1 + per-pkg floors
-pnpm dashboard:test:cover && pnpm dashboard:cover:check    # TS L1 + per-file floors
-pnpm check:l1:ts-four-metrics  # Merged TS 80% four-metric L1 gate (pre-commit)
-pnpm test:l2                   # L3 daemon HTTP/CLI matrices (fake backends)
-pnpm test:l2:embed             # L3 embedded dashboard serving (after daemon:build)
-pnpm dashboard:e2e               # L4 Desktop Chromium core smoke suite (UI + embed + embed-mint)
-pnpm scan:g2                   # OSV, gitleaks detect, govulncheck (G1/G2)
-pnpm scan:d1                   # Static prod/test home path separation check
-```
+- Dev: `https://meowth.dev.hexly.ai` (`./daemon/meowthd serve` `:7040`, `pnpm dashboard:dev` `:37040`); reuse listeners ([guide](docs/02-agent-workflow.md)).
+- Embedded assets: `37040` is live Vite HMR while `7040` serves the last embedded build; run `pnpm daemon:build` before `pnpm test:l2:embed`.
+- Static & coverage gates: `pnpm daemon:g1`, `pnpm dashboard:g1`, `pnpm daemon:cover:check`, `pnpm dashboard:cover:check`, `pnpm check:l1:ts-four-metrics`.
+- Integration & E2E: `pnpm test:l2` + `pnpm test:l2:embed` (L3 fake), `pnpm dashboard:e2e` (L4), `pnpm scan:d1`; `*:real` scripts hit live providers.
 
 ## Invariants
 
-- Agent processes inherit current user permissions and can call paid models or act externally; daemon tokens grant full access—never expose tokens in logs, screenshots, traces, or fixtures.
-- Normal services use existing user config, tokens, and sessions; never rerun `init` or inject `MEOWTH_TEST`, `MEOWTH_TEST_HOME`, or fake backends into them.
-- Canonical dev entry is `https://meowth.dev.hexly.ai` (live Caddyfile owns routing and wildcard TLS); reuse daemon `7040` and Vite `37040` after checking listeners ([details](docs/02-agent-workflow.md)).
-- Distinguish Vite live dev (`37040`) from the last daemon-embedded dashboard (`7040`); run `pnpm daemon:build` to rebuild and embed dashboard assets into `daemon/meowthd`.
-- Keep Go (`daemon/`) outside the pnpm/Turborepo workspace and preserve `apps/dashboard` Model/ViewModel boundaries (`@nocoo/basalt`, Biome); keep versions and generated assets synced with their manifests.
-- Preserve existing coverage floors in `scripts/check-*-coverage.sh` without adding new baseline exemptions; close gaps without lowering the contract. Historical test runs are not evidence of a current pass.
+- Agents inherit user permissions and can call paid models or act externally; daemon tokens grant full access—never log or fixture tokens.
+- Preserve running dev listeners and `~/.meowth` user state; never rerun `init` or inject `MEOWTH_TEST`, `MEOWTH_TEST_HOME`, or fake backends.
+- Keep Go (`daemon/`) outside the pnpm/Turborepo workspace; preserve `apps/dashboard` Model/ViewModel boundaries (`@nocoo/basalt`) and manifest/asset sync.
+- Preserve coverage floors in `scripts/check-*-coverage.sh` with no new baseline exemptions; historical test runs are not evidence of a current pass.
 - Retain fake-backend test guards and path-isolation checks (`daemon/internal/home`, `daemon/internal/store`); verify ownership before deleting any test home.
-- Use numbered design docs with independent subdirectory indexes (`docs/README.md`); long-task plans list code references and quality-slot plans without effort estimates.
-- Never bypass Git hooks or use autofix in verification checks; docs edits or routine pushes do not authorize starting real agent jobs, minting tokens, changing user state, or releasing/deploying.
+- Use numbered design docs with subdirectory indexes (`docs/README.md`); long-task plans list code refs and quality-slot plans without effort estimates.
+- Docs edits or routine pushes never authorize real agent jobs, minting tokens, mutating user state, or releasing/deploying; never use autofix in checks.
 
-## Quality & Local Gates
+## Quality Exceptions
 
-Follows `system1-quality`; `S1`–`S3`, `G1`–`G2`, `B1` (including `B1: Build (Windows)`), `L1`, `L3`–`L4` (reusing `B1` `darwin/arm64` daemon artifact), and `Z1` (via `nocoo/base-ci` `z1-gate`) are `enforced` in `.github/workflows/pipeline.yml` -> `.github/workflows/quality-slots.yml` (`quality / Z1: Gate` required on `main`, pinned `base-ci` `v2026.24` actions). Local daemon/service only with no CD workflow. Status vocabulary: `enforced`, `planned`, `manual`, `N/A`.
+Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.yml)); local daemon/service only with no CD workflow.
 
-- **Exceptions / gaps**: `L2 Runtime` is `N/A` (not a Worker); `P1 Package` is `N/A` (private, unpublished); real-agent smoke (`test:l2:real`, `dashboard:e2e:real`) is `manual` (opt-in live providers).
-- **Coverage**: Go `L1` gates 80% per-package statements with frozen floors (`cmd/`, `store/gen` exempt); TS `L1` gates 80% per-file floors and 80% merged four-metric pre-commit (pure View `.tsx` components and shells/barrels excluded in Vitest config).
-- **Local hooks**: installed via `pnpm prepare` (`.husky/`); `pre-commit` blocks partial staging and runs `scripts/hooks/pre-commit-l1.sh` on a `git checkout-index` snapshot (`G1`/`S1`/`S2`/`L1`, ~90–120s warm).
-- **Pre-push**: `.husky/pre-push` runs `daemon:vet`, `dashboard:typecheck`, Go/TS `L1` coverage gates, `test:l2` (`L3`), and `scan:g2` (`G1`/`G2`) on the working tree (`planned`: pushed-ref OID scoping).
+- `L2 Runtime`: `N/A` (not a Worker); `P1 Package`: `N/A` (private, unpublished); `test:l2:real` and `dashboard:e2e:real`: `manual` (opt-in live providers).
+- `B1 Build`: includes Windows `amd64`/`arm64` cross-compile checks; `L3` and `L4` reuse `B1` `darwin/arm64` daemon artifact.
+- `L1 Unit`: Go gates 80% per-pkg statements (`cmd/`, `store/gen` exempt); TS gates 80% per-file and merged four-metric (View `.tsx`/shells/barrels exempt).
+- Pre-push gap (`planned`): `.husky/pre-push` validates the working tree rather than pushed-ref OIDs.
 
 ## Resources & Isolation
 
 | Lane | Endpoint / State | Boundary |
 | --- | --- | --- |
-| Dev | `https://meowth.dev.hexly.ai` (`7040` daemon, `37040` Vite), `~/.meowth` | Daily user config/tokens/sessions; preserve running listeners, never rerun `init` or inject test env |
-| Tests (L3/L4) | `47040`/`47041` (UI/dev), `17040`/`17041` (embed), unique `MEOWTH_TEST_HOME` | Requires `MEOWTH_TEST=1` + `meowth-test.db` (`_test_marker`); fake backends only; verify ownership before delete |
-| Real smoke | Temporary loopback ports + disposable test home (`test:l2:real`, `dashboard:e2e:real`) | `manual` opt-in; reaches live external agents; never run as an ordinary docs/PR gate |
-
-## Retrospective
-
-Record incident narratives in [Retrospective.md](Retrospective.md); promote recurring project constraints to `Invariants` above and deterministic safeguards to tests or hooks.
+| Dev | `https://meowth.dev.hexly.ai` (`7040` daemon, `37040` Vite), `~/.meowth` | Daily user config/tokens/sessions; preserve listeners, never inject test env |
+| Tests (L3/L4) | `47040`/`47041` (UI), `17040`/`17041` (embed), unique `MEOWTH_TEST_HOME` | Requires `MEOWTH_TEST=1` + `meowth-test.db` (`_test_marker`); fake backends only |
+| Real smoke | Temp loopback ports + disposable test home (`test:l2:real`, `dashboard:e2e:real`) | `manual` opt-in; reaches live external agents; never run as routine PR gate |
