@@ -16,9 +16,7 @@ export interface OverviewData {
 }
 
 export type OverviewStatus =
-  | { kind: 'loading' }
-  | { kind: 'ready'; data: OverviewData }
-  | { kind: 'error'; message: string };
+  { kind: 'loading' } | { kind: 'ready'; data: OverviewData } | { kind: 'error'; message: string };
 
 export interface OverviewViewModel {
   status: OverviewStatus;

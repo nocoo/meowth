@@ -56,10 +56,10 @@
     "prepare": "husky"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
+    "@biomejs/biome": "^2.6.11",
     "husky": "9.1.7",
-    "tsx": "4.23.15",
-    "turbo": "^2.11.13",
+    "tsx": "4.23.16",
+    "turbo": "^2.11.14",
     "typescript": "^7.0.2"
   }
 }

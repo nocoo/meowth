@@ -43,9 +43,7 @@ const EMPTY_INPUT_CODE = 'Paste the setup-code from `meowthd init --skip-token`.
 export type SetupMode = 'token' | 'mint';
 
 export type SetupStatus =
-  | { kind: 'idle' }
-  | { kind: 'submitting' }
-  | { kind: 'error'; message: string };
+  { kind: 'idle' } | { kind: 'submitting' } | { kind: 'error'; message: string };
 
 export interface SetupViewModel {
   mode: SetupMode;
