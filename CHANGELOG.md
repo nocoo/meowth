@@ -4,6 +4,23 @@ All notable changes to **Meowth** — the macOS coding-agent bridge — are reco
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.8] - 2026-12-18
+
+### Changed
+
+- Adopt `@nocoo/basalt` `LoginBadge` component on the setup page and upgrade `@nocoo/basalt` to `3.6.3` / `^3.6.5`.
+- Remove `lint-staged`, enforce strict Biome rules, prune view component tests, and enforce 90/85 TypeScript coverage thresholds with Vitest focus/empty guards.
+- Unify CI into `pipeline.yml` on `base-ci` `v2026.26`, run G1/S2/B1/L1 on `ubuntu-latest`, reuse the B1 daemon artifact in L3/L4, and normalize `AGENTS.md` to v3.
+- Routine dependency bumps (`@biomejs/biome` 2.6.11, `vitest` 5.1.2, `vite` 8.4.1, `@vitejs/plugin-react` 6.3.1, `react-router` 8.5.4, `tailwind-merge` 3.7.3, `playwright` 1.66.0, `jsdom` 31.3.0, `tsx` 4.23.16, `turbo` 2.11.14, `dependency-cruiser` 18.9.1, `@types/node` 26.6.12, `@types/react` 19.3.3, `@testing-library/user-event` 14.6.15).
+
+### Fixed
+
+- Composite translucent Basalt selection surface in E2E contrast checks, verify session transcript disclosure toggles, and stabilize lazy session detail waits.
+
+### Security
+
+- Upgrade `github.com/go-chi/chi/v5` to `v5.4.0` (`GHSA-j6qf-3m9c-vwj3`) and bump `minimatch` override to `11.0.10`.
+
 ## [0.7.7] - 2026-11-18
 
 ### Changed
