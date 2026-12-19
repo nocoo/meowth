@@ -4,6 +4,17 @@ All notable changes to **Meowth** — the macOS coding-agent bridge — are reco
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.10] - 2026-12-19
+
+### Changed
+
+- Migrate toolchain from pnpm, Turborepo, Biome, Vitest, and Husky to Bun 1.5 (`bun.lock`, `bunfig.toml`, `bun fmt`, `bun lint`, `bun check`, `bun test`, and `.githooks`).
+- Bump `nocoo/base-ci` pins to `v2026.29`.
+
+### Fixed
+
+- Prefer buffered Codex RPC replies over simultaneous process-exit events in `codexClient.request` (`daemon/pkg/agent/codex.go`).
+
 ## [0.7.9] - 2026-12-18
 
 ### Changed

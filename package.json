@@ -1,6 +1,6 @@
 {
   "name": "meowth",
-  "version": "0.7.9",
+  "version": "0.7.10",
   "private": true,
   "packageManager": "bun@1.5.0",
   "engines": {
