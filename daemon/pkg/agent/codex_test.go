@@ -863,6 +863,62 @@ func TestCodexRequestPrefersContextCancellationOverProcessExit(t *testing.T) {
 	}
 }
 
+type writeCallbackStdin struct {
+	fn func([]byte)
+}
+
+func (w writeCallbackStdin) Write(p []byte) (int, error) {
+	w.fn(p)
+	return len(p), nil
+}
+
+func TestCodexRequestPrefersBufferedResponseOverProcessExit(t *testing.T) {
+	t.Parallel()
+
+	t.Run("result", func(t *testing.T) {
+		t.Parallel()
+
+		c, _, _ := newTestCodexClient(t)
+		c.stdin = writeCallbackStdin{fn: func(_ []byte) {
+			c.handleLine(`{"jsonrpc":"2.0","id":1,"result":{"ok":true}}`)
+			c.markProcessExited(errCodexProcessExited)
+		}}
+
+		res, err := c.request(context.Background(), "turn/start", map[string]any{})
+		if err != nil {
+			t.Fatalf("expected buffered result over process exit, got error: %v", err)
+		}
+		var parsed map[string]any
+		if err := json.Unmarshal(res, &parsed); err != nil {
+			t.Fatalf("unmarshal result: %v", err)
+		}
+		if parsed["ok"] != true {
+			t.Fatalf("expected ok=true, got %v", parsed)
+		}
+	})
+
+	t.Run("rpc error", func(t *testing.T) {
+		t.Parallel()
+
+		c, _, _ := newTestCodexClient(t)
+		c.stdin = writeCallbackStdin{fn: func(_ []byte) {
+			c.handleLine(`{"jsonrpc":"2.0","id":1,"error":{"code":-32000,"message":"thread not found"}}`)
+			c.markProcessExited(errCodexProcessExited)
+		}}
+
+		_, err := c.request(context.Background(), "thread/resume", map[string]any{})
+		if err == nil {
+			t.Fatal("expected buffered RPC error, got nil")
+		}
+		if errors.Is(err, errCodexProcessExited) {
+			t.Fatalf("expected buffered RPC error over process exit, got %v", err)
+		}
+		if !strings.Contains(err.Error(), "thread not found") {
+			t.Fatalf("unexpected RPC error: %v", err)
+		}
+	})
+}
+
 func TestCodexHandleInvalidJSON(t *testing.T) {
 	t.Parallel()
 

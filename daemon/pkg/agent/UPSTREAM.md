@@ -107,6 +107,18 @@ it still hasn't (keep the patch and verify the affected path still applies).
   rather than that timing is sub-100 ms accurate. Behavior of the
   Codex backend itself is unchanged; revisit when pumping upstream.
 
+- **Codex `codexClient.request` prefers buffered RPC reply over process exit** —
+  `codex.go` `request`. When a fast app-server writes an RPC response and
+  closes stdout before `request()` enters its `select`, both `pr.ch` and
+  `processDone` are ready simultaneously, so Go's pseudo-random `select` can
+  pick `processDone` and discard the already-received response (observed as
+  `codex turn/start failed: codex process exited` in
+  `TestCodexExecuteSemanticInactivityDoesNotAffectNormalTurnCompletion`,
+  CI run 50408878764). Meowth drains `pr.ch` inside `case <-processDone:`
+  (still honoring `ctx.Err()` when the buffered error is
+  `errCodexProcessExited`), matching the existing `turnDone` precedence in
+  `Execute`. Covered by `TestCodexRequestPrefersBufferedResponseOverProcessExit`.
+
 ## How to pump
 
 See `docs/architecture/01-agent-sdk-pump-from-multica.md` §6.

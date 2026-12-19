@@ -1310,14 +1310,28 @@ func (c *codexClient) request(ctx context.Context, method string, params any) (j
 		c.cfg.Logger.Info("codex turn/start sent", "request_id", id, "thread_id", threadID)
 	}
 
+	resolveResult := func(res rpcResult) (json.RawMessage, error) {
+		if ctxErr := ctx.Err(); ctxErr != nil && errors.Is(res.err, errCodexProcessExited) {
+			return nil, ctxErr
+		}
+		return res.result, res.err
+	}
+
 	select {
 	case res := <-pr.ch:
-		return res.result, res.err
+		return resolveResult(res)
 	case <-processDone:
 		c.mu.Lock()
 		delete(c.pending, id)
 		err := c.processErr
 		c.mu.Unlock()
+		// A fast app-server can write its reply and close stdout before this
+		// select runs, making both pr.ch and processDone ready simultaneously.
+		select {
+		case res := <-pr.ch:
+			return resolveResult(res)
+		default:
+		}
 		if ctxErr := ctx.Err(); ctxErr != nil {
 			return nil, ctxErr
 		}
