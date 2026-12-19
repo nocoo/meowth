@@ -22,14 +22,14 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: 'pnpm exec vite --port 47040 --strictPort',
+      command: 'bun run vite --port 47040 --strictPort',
       url: 'http://127.0.0.1:47040',
       env: { MEOWTH_DAEMON_URL: 'http://127.0.0.1:47041' },
       timeout: 60_000,
       reuseExistingServer: false,
     },
     {
-      command: `pnpm tsx ${EMBED_FIXTURE}`,
+      command: `bun ${EMBED_FIXTURE}`,
       url: 'http://127.0.0.1:17040/healthz',
       timeout: 180_000,
       reuseExistingServer: false,
@@ -37,7 +37,7 @@ export default defineConfig({
       stderr: 'pipe',
     },
     {
-      command: `pnpm tsx ${EMBED_MINT_FIXTURE}`,
+      command: `bun ${EMBED_MINT_FIXTURE}`,
       url: 'http://127.0.0.1:17041/healthz',
       timeout: 180_000,
       reuseExistingServer: false,

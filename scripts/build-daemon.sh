@@ -1,15 +1,11 @@
 #!/usr/bin/env bash
 # Build the meowthd Go binary with the Version string injected from
-# the root package.json. Called by `pnpm daemon:build` after the
+# the root package.json. Called by `bun run daemon:build` after the
 # dashboard dist has been prepared.
-#
-# Pulling the version with `node -p` inline from package.json caused
-# shell-quoting hell when invoked via pnpm; this script keeps the
-# pipeline obvious.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION=$(node -p "require('$ROOT/package.json').version")
+VERSION=$(bun -e "console.log(JSON.parse(require('node:fs').readFileSync(process.argv[1], 'utf8')).version)" "$ROOT/package.json")
 
 if [ -z "$VERSION" ] || [ "$VERSION" = "undefined" ]; then
   echo "::error::failed to read version from root package.json" >&2

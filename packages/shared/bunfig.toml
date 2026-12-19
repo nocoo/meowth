@@ -1,0 +1,12 @@
+[test]
+coverageSkipTestFiles = true
+coverageReporter = ["text", "lcov"]
+coveragePathIgnorePatterns = [
+  "**/node_modules/**",
+  "**/*.d.ts",
+  "**/*.test.ts",
+  "**/*.test.tsx",
+  "**/*.tsx",
+  "**/types.ts",
+  "src/openapi-types.ts",
+]

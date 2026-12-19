@@ -5,14 +5,14 @@ export function applyStoredTheme(
   storage?: Pick<Storage, 'getItem'>,
   media?: Pick<MediaQueryList, 'matches'>,
 ): void {
-  let stored: string | null = null;
+  let stored: string | null;
   try {
     const store = storage ?? globalThis.localStorage;
     stored = store?.getItem(THEME_STORAGE_KEY) ?? null;
   } catch {
     stored = null;
   }
-  let prefersDark = false;
+  let prefersDark: boolean;
   try {
     prefersDark =
       (media ?? globalThis.matchMedia?.('(prefers-color-scheme: dark)'))?.matches ?? false;

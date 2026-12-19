@@ -6,7 +6,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const repoRoot = path.resolve(__dirname, '../..');
-const hookPath = path.join(repoRoot, '.husky/pre-commit');
+const hookPath = path.join(repoRoot, '.githooks/pre-commit');
 const l1Path = path.join(repoRoot, 'scripts/hooks/pre-commit-l1.sh');
 
 function git(cwd, args, env) {
@@ -35,11 +35,11 @@ function materializeRepo(_t) {
   succeed(repo, ['init', '-q'], env);
   succeed(repo, ['config', 'user.name', 'L1 Hook'], env);
   succeed(repo, ['config', 'user.email', 'l1-hook@example.invalid'], env);
-  mkdirSync(path.join(repo, '.husky'), { recursive: true });
+  mkdirSync(path.join(repo, '.githooks'), { recursive: true });
   mkdirSync(path.join(repo, 'scripts/hooks'), { recursive: true });
-  writeFileSync(path.join(repo, '.husky/pre-commit'), readFileSync(hookPath));
+  writeFileSync(path.join(repo, '.githooks/pre-commit'), readFileSync(hookPath));
   writeFileSync(path.join(repo, 'scripts/hooks/pre-commit-l1.sh'), readFileSync(l1Path));
-  chmodSync(path.join(repo, '.husky/pre-commit'), 0o755);
+  chmodSync(path.join(repo, '.githooks/pre-commit'), 0o755);
   chmodSync(path.join(repo, 'scripts/hooks/pre-commit-l1.sh'), 0o755);
   mkdirSync(path.join(repo, 'daemon'), { recursive: true });
   writeFileSync(
@@ -59,7 +59,7 @@ function materializeRepo(_t) {
 }
 
 function runHook(repo, env, { skipPartial = false } = {}) {
-  return spawnSync('sh', [path.join(repo, '.husky/pre-commit')], {
+  return spawnSync('sh', [path.join(repo, '.githooks/pre-commit')], {
     cwd: repo,
     env: {
       ...env,

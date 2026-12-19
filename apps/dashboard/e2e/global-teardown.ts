@@ -43,7 +43,7 @@ function safeUnlink(p: string): void {
 
 function safeRmHomeFromMarker(markerPath: string): void {
   if (!existsSync(markerPath)) return;
-  let homePath = '';
+  let homePath: string;
   try {
     homePath = readFileSync(markerPath, 'utf8').trim();
   } catch {

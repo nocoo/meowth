@@ -182,7 +182,7 @@ async function ndjsonExec(
     try {
       parsed = JSON.parse(line) as Envelope;
     } catch (err) {
-      throw new Error(`malformed NDJSON line: ${String(err)}`);
+      throw new Error(`malformed NDJSON line: ${String(err)}`, { cause: err });
     }
     events.push(parsed);
   }
@@ -267,7 +267,7 @@ function parseRecorderFile(path: string): { rows: RecorderRow[]; raw: string } {
     try {
       obj = JSON.parse(line) as Record<string, unknown>;
     } catch (err) {
-      throw new Error(`recorder line malformed: ${String(err)}`);
+      throw new Error(`recorder line malformed: ${String(err)}`, { cause: err });
     }
     const keys = Object.keys(obj);
     if (keys.length !== ALLOWED_RECORDER_KEYS.size) {

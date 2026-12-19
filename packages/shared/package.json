@@ -9,21 +9,18 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "lint": "biome check --error-on-warnings src",
-    "fmt:check": "biome format src",
-    "fmt": "biome format --write src",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:run": "vitest run",
-    "test:watch": "vitest",
-    "test:cover": "vitest run --coverage",
-    "generate-types": "openapi-typescript ../../daemon/internal/server/openapi.yaml --output src/openapi-types.ts && biome format --write src/openapi-types.ts",
-    "clean": "rm -rf .turbo dist"
+    "lint": "bun lint --no-script --max-warnings=0 src",
+    "fmt:check": "bun fmt --check --no-script src",
+    "fmt:write": "bun fmt --no-script src",
+    "typecheck": "bun check --no-script",
+    "test": "bun test src",
+    "test:run": "bun test src",
+    "test:watch": "bun test --watch src",
+    "test:cover": "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage src",
+    "generate-types": "openapi-typescript ../../daemon/internal/server/openapi.yaml --output src/openapi-types.ts && bun fmt --no-script src/openapi-types.ts",
+    "clean": "rm -rf dist"
   },
   "devDependencies": {
-    "@vitest/coverage-v8": "5.1.2",
-    "openapi-typescript": "7.13.0",
-    "typescript": "^7.0.2",
-    "vitest": "5.1.2"
+    "openapi-typescript": "7.13.0"
   }
 }

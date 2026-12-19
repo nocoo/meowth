@@ -1,0 +1,21 @@
+[test]
+environment = "jsdom"
+preload = ["./test-setup.ts"]
+coverageSkipTestFiles = true
+coverageReporter = ["text", "lcov"]
+coveragePathIgnorePatterns = [
+  "**/node_modules/**",
+  "**/*.d.ts",
+  "**/*.test.ts",
+  "**/*.test.tsx",
+  "**/*.tsx",
+  "**/index.ts",
+  "**/types.ts",
+  "test-setup.ts",
+  "src/components/**",
+  "src/views/**",
+  "src/pages/**",
+  "src/main.tsx",
+  "src/app.tsx",
+  "src/index.css",
+]

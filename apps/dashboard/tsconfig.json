@@ -8,16 +8,9 @@
     "paths": {
       "@/*": ["./src/*"]
     },
-    "types": ["vite/client", "vitest/globals", "node", "@testing-library/jest-dom"],
+    "types": ["vite/client", "bun-types/vitest", "node", "@testing-library/jest-dom"],
     "noEmit": true,
     "allowImportingTsExtensions": false
   },
-  "include": [
-    "src",
-    "e2e",
-    "vite.config.ts",
-    "vitest.config.ts",
-    "vitest.setup.ts",
-    "playwright.config.ts"
-  ]
+  "include": ["src", "e2e", "vite.config.ts", "test-setup.ts", "playwright.config.ts"]
 }

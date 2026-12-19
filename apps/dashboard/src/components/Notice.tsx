@@ -16,8 +16,7 @@ const noticeVariants = cva('rounded-basalt-widget border p-3 text-sm leading-rel
 });
 
 export interface NoticeProps
-  extends HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof noticeVariants> {}
+  extends HTMLAttributes<HTMLDivElement>, VariantProps<typeof noticeVariants> {}
 
 function Notice({ className, variant, ...props }: NoticeProps) {
   return (

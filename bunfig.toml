@@ -1,0 +1,81 @@
+[fmt]
+useTabs = false
+printWidth = 100
+singleQuote = true
+semi = true
+ignorePatterns = [
+  "**/*.md",
+  "**/*.toml",
+  "**/*.yml",
+  "**/*.yaml",
+  "bun.lock",
+  ".github/workflows/**",
+  "**/dist/**",
+  "**/coverage/**",
+  "**/node_modules/**",
+  "daemon/**",
+  "patches/**",
+  "apps/dashboard/playwright-report/**",
+  "apps/dashboard/test-results/**",
+  "apps/dashboard/src/index.css",
+  "apps/dashboard/src/lib/utils.ts",
+  "scripts/run-l2-output/**",
+]
+
+[lint]
+maxWarnings = 0
+ignorePatterns = [
+  "**/dist/**",
+  "**/coverage/**",
+  "**/node_modules/**",
+  "daemon/**",
+  "patches/**",
+  "apps/dashboard/playwright-report/**",
+  "apps/dashboard/test-results/**",
+  "apps/dashboard/src/index.css",
+  "apps/dashboard/src/lib/utils.ts",
+  "scripts/run-l2-output/**",
+]
+
+[lint.rules]
+"bun:test/no-focused-tests" = "error"
+"bun:test/no-disabled-tests" = "error"
+"vitest/no-focused-tests" = "error"
+"vitest/no-disabled-tests" = "error"
+"react/no-danger" = "error"
+"typescript/no-non-null-assertion" = "error"
+"typescript/no-explicit-any" = "error"
+"no-eval" = "error"
+"no-unused-vars" = "error"
+"no-empty" = "error"
+"no-console" = "warn"
+
+[[lint.overrides]]
+files = [
+  "scripts/**",
+  "apps/dashboard/scripts/**",
+  "apps/dashboard/e2e/**",
+  "apps/dashboard/src/lib/logger.ts",
+]
+rules = { "no-console" = "off" }
+
+[test]
+coverageSkipTestFiles = true
+coverageReporter = ["text", "lcov"]
+coveragePathIgnorePatterns = [
+  "**/node_modules/**",
+  "**/*.d.ts",
+  "**/*.test.ts",
+  "**/*.test.tsx",
+  "**/*.tsx",
+  "**/index.ts",
+  "**/types.ts",
+  "apps/dashboard/test-setup.ts",
+  "apps/dashboard/src/components/**",
+  "apps/dashboard/src/views/**",
+  "apps/dashboard/src/pages/**",
+  "apps/dashboard/src/main.tsx",
+  "apps/dashboard/src/app.tsx",
+  "apps/dashboard/src/index.css",
+  "packages/shared/src/openapi-types.ts",
+]

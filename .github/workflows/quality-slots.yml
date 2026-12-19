@@ -17,22 +17,26 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: Setup JS and dependencies
-        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+      - name: S1 shared typecheck
+        uses: nocoo/base-ci/.github/actions/bun-check@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
-          package-manager: "pnpm"
-          runtime-version: "11.6.0"
-          node-version: "26.15.1"
+          bun-version: "1.5.0"
+          tsconfig: "packages/shared/tsconfig.json"
           install-policy: "blocked"
+      - name: S1 dashboard typecheck
+        uses: nocoo/base-ci/.github/actions/bun-check@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+        with:
+          bun-version: "1.5.0"
+          tsconfig: "apps/dashboard/tsconfig.json"
+          install-deps: "false"
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
         with:
           go-version-file: daemon/go.mod
           cache: true
           cache-dependency-path: daemon/go.sum
-      - name: S1 dashboard typecheck
-        run: pnpm dashboard:typecheck
       - name: S1 daemon vet
-        run: pnpm daemon:vet
+        working-directory: daemon
+        run: go vet ./...
       - name: Record tested SHA
         id: record-sha
         if: always()
@@ -48,12 +52,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: Setup JS and dependencies
-        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+      - name: S2 bun fmt and lint
+        uses: nocoo/base-ci/.github/actions/bun-lint-fmt@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
-          package-manager: "pnpm"
-          runtime-version: "11.6.0"
-          node-version: "26.15.1"
+          bun-version: "1.5.0"
+          max-warnings: "0"
+          install-deps: "true"
           install-policy: "blocked"
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
         with:
@@ -86,15 +90,12 @@ jobs:
           if ! command -v rg >/dev/null 2>&1; then
             sudo apt-get update && sudo apt-get install -y ripgrep
           fi
-      - run: pnpm run lint
-      - run: pnpm daemon:fmt:check
+      - run: bun run daemon:fmt:check
       - name: S2 daemon lint
         working-directory: daemon
         run: golangci-lint run
-      - run: pnpm dashboard:fmt:check
-      - run: pnpm dashboard:lint
-      - run: pnpm dashboard:depcruise
-      - run: pnpm scan:dashboard-source
+      - run: bun run dashboard:depcruise
+      - run: bun run scan:dashboard-source
       - name: Record tested SHA
         id: record-sha
         if: always()
@@ -110,7 +111,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: nocoo/base-ci/.github/actions/lint-workflows@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+      - uses: nocoo/base-ci/.github/actions/lint-workflows@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
       - name: Record tested SHA
         id: record-sha
         if: always()
@@ -126,7 +127,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 1
-      - uses: nocoo/base-ci/.github/actions/scan-secrets@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+      - uses: nocoo/base-ci/.github/actions/scan-secrets@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
       - name: Record tested SHA
         id: record-sha
         if: always()
@@ -141,9 +142,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: nocoo/base-ci/.github/actions/scan-dependencies@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+      - uses: nocoo/base-ci/.github/actions/scan-dependencies@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
-          lockfiles: "pnpm-lock.yaml,daemon/go.mod"
+          lockfiles: "bun.lock,daemon/go.mod"
       - name: Record tested SHA
         id: record-sha
         if: always()
@@ -159,10 +160,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JS and dependencies
-        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+        uses: nocoo/base-ci/.github/actions/setup-js@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
-          package-manager: "pnpm"
-          runtime-version: "11.6.0"
+          package-manager: "bun"
+          runtime-version: "1.5.0"
           node-version: "26.15.1"
           install-policy: "blocked"
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
@@ -170,11 +171,11 @@ jobs:
           go-version-file: daemon/go.mod
           cache: true
           cache-dependency-path: daemon/go.sum
-      - name: B1 pnpm daemon:build darwin/arm64
+      - name: B1 bun run daemon:build darwin/arm64
         env:
           GOOS: darwin
           GOARCH: arm64
-        run: pnpm daemon:build
+        run: bun run daemon:build
       - name: Upload darwin/arm64 daemon artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
@@ -269,20 +270,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: Setup JS and dependencies
-        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
-        with:
-          package-manager: "pnpm"
-          runtime-version: "11.6.0"
-          node-version: "26.15.1"
-          install-policy: "blocked"
       - name: Ensure ripgrep
         run: |
           if ! command -v rg >/dev/null 2>&1; then
             sudo apt-get update && sudo apt-get install -y ripgrep
           fi
-      - name: L1 dashboard unit tests and coverage
-        run: pnpm dashboard:test:cover && pnpm dashboard:cover:check
+      - name: L1 dashboard and shared unit tests and coverage
+        uses: nocoo/base-ci/.github/actions/bun-test@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+        with:
+          bun-version: "1.5.0"
+          install-policy: "blocked"
+          command: "bun run dashboard:test:cover && bun run dashboard:cover:check && bun run check:l1:ts-four-metrics"
+          lcov-path: "apps/dashboard/coverage/lcov.info"
+          min-lines: "80"
+          min-functions: "80"
       - name: Record tested SHA
         id: record-sha
         if: always()
@@ -306,10 +307,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JS and dependencies
-        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+        uses: nocoo/base-ci/.github/actions/setup-js@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
-          package-manager: "pnpm"
-          runtime-version: "11.6.0"
+          package-manager: "bun"
+          runtime-version: "1.5.0"
           node-version: "26.15.1"
           install-policy: "blocked"
       - name: Download B1 daemon artifact
@@ -322,11 +323,11 @@ jobs:
       - name: L3 daemon HTTP/CLI matrices (fake backends)
         env:
           MEOWTH_PREBUILT_DAEMON: ${{ github.workspace }}/daemon/meowthd
-        run: pnpm test:l2
+        run: bun run test:l2
       - name: L3 embedded dashboard serving
         env:
           MEOWTH_PREBUILT_DAEMON: ${{ github.workspace }}/daemon/meowthd
-        run: pnpm test:l2:embed
+        run: bun run test:l2:embed
       - name: Record tested SHA
         id: record-sha
         if: always()
@@ -343,10 +344,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JS and dependencies
-        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+        uses: nocoo/base-ci/.github/actions/setup-js@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
-          package-manager: "pnpm"
-          runtime-version: "11.6.0"
+          package-manager: "bun"
+          runtime-version: "1.5.0"
           node-version: "26.15.1"
           install-policy: "blocked"
       - name: Download B1 daemon artifact
@@ -357,15 +358,15 @@ jobs:
       - name: Prepare prebuilt daemon binary
         run: chmod +x daemon/meowthd
       - name: Setup Playwright
-        uses: nocoo/base-ci/.github/actions/setup-playwright@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+        uses: nocoo/base-ci/.github/actions/setup-playwright@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
           working-directory: "apps/dashboard"
-          package-manager: "pnpm"
+          package-manager: "bun"
           browsers: "chromium"
       - name: L4 Playwright smoke suite
         env:
           MEOWTH_PREBUILT_DAEMON: ${{ github.workspace }}/daemon/meowthd
-        run: pnpm --filter @meowth/dashboard e2e
+        run: bun run --cwd apps/dashboard e2e
       - name: Record tested SHA
         id: record-sha
         if: always()
@@ -402,7 +403,7 @@ jobs:
     steps:
       - name: Verify required and skipped slots
         id: gate
-        uses: nocoo/base-ci/.github/actions/z1-gate@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+        uses: nocoo/base-ci/.github/actions/z1-gate@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
           needs-json: ${{ toJSON(needs) }}
           expected-sha: ${{ github.sha }}

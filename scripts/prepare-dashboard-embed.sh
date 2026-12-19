@@ -12,7 +12,7 @@ SRC="apps/dashboard/dist"
 DST="daemon/internal/server/dashboard/dist"
 
 if [ ! -d "$SRC" ]; then
-  echo "::error::$SRC missing; run 'pnpm --filter @meowth/dashboard build' first" >&2
+  echo "::error::$SRC missing; run 'bun run --filter @meowth/dashboard build' first" >&2
   exit 1
 fi
 if [ ! -f "$SRC/index.html" ]; then

@@ -42,7 +42,7 @@ export function ensureMeowthdBinary(
 ): string {
   const { MEOWTH_PREBUILT_DAEMON } = process.env;
   if (!MEOWTH_PREBUILT_DAEMON && options.buildDashboard !== false) {
-    execFileSync('pnpm', ['daemon:build'], { stdio: 'inherit', cwd: REPO_ROOT });
+    execFileSync('bun', ['run', 'daemon:build'], { stdio: 'inherit', cwd: REPO_ROOT });
   }
   return buildMeowthd(outputName);
 }

@@ -17,7 +17,7 @@ if ($null -ne $goCommand) {
 
 Push-Location $root
 try {
-    pnpm --filter @meowth/dashboard build
+    bun run --filter @meowth/dashboard build
     if ($LASTEXITCODE -ne 0) { throw "dashboard build failed" }
 
     if (-not (Test-Path -LiteralPath (Join-Path $dashboardDist "index.html"))) {

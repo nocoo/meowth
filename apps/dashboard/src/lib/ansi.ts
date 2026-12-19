@@ -194,12 +194,12 @@ function classesFor(style: Style): string[] {
 function isStyled(style: Style): boolean {
   return Boolean(
     style.fg ||
-      style.bg ||
-      style.bold ||
-      style.dim ||
-      style.italic ||
-      style.underline ||
-      style.inverse,
+    style.bg ||
+    style.bold ||
+    style.dim ||
+    style.italic ||
+    style.underline ||
+    style.inverse,
   );
 }
 
@@ -287,7 +287,7 @@ export function ansiToReactNodes(input: string): ReactNode[] {
     buf = '';
   };
 
-  for (let i = 0; i < input.length; ) {
+  for (let i = 0; i < input.length;) {
     const ch = input[i];
     if (ch !== '\x1b') {
       buf += ch;

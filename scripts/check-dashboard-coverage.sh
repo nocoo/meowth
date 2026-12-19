@@ -1,172 +1,96 @@
 #!/usr/bin/env bash
-# Phase 3.25 — dashboard L1 coverage gate (S-tier, baseline floors).
-#
-# Reads vitest v8 json-summary reports for both workspaces:
-#   apps/dashboard/coverage/coverage-summary.json
-#   packages/shared/coverage/coverage-summary.json
-#
-# Three classes of files (same governance as scripts/check-daemon-coverage.sh):
-#   OK     — file ≥ DEFAULT_TARGET (90%). No baseline entry needed.
-#   BASELINE
-#          — file <DEFAULT_TARGET. Must not regress below its frozen
-#            floor (recorded inline below). Lifting a baseline ABOVE its
-#            floor is welcome; dropping BELOW its floor is a hard fail.
-#            Removing a baseline entry (because the file reaches
-#            DEFAULT_TARGET) is its own dedicated commit named
-#            `test(dashboard): lift <file> to S-tier and remove baseline`.
-#            New baseline entries are FORBIDDEN.
-#   EXEMPT-STRUCTURAL
-#          — non-runtime structural files (barrel re-exports, router
-#            assembly shell, ReactDOM bootstrap). Each entry has an
-#            inline reason; they are excluded from the gate entirely.
-#
-# Env knobs:
-#   MIN_PCT     numeric gate target (default 90); values BELOW the
-#               default fail-fast (gates can only be raised).
-
+# Dashboard L1 per-file coverage gate (Bun LCOV: lines and functions).
+# Bun 1.5 lcov.info emits LF/LH and FNF/FNH only (no statements or BRF/BRH).
 set -euo pipefail
 
 DEFAULT_TARGET=80
 MIN_PCT="${MIN_PCT:-$DEFAULT_TARGET}"
 
 if (( MIN_PCT < DEFAULT_TARGET )); then
-  cat >&2 <<EOF
-MIN_PCT($MIN_PCT) below DEFAULT_TARGET($DEFAULT_TARGET) — gates can only be raised.
-EOF
+  echo "MIN_PCT($MIN_PCT) below DEFAULT_TARGET($DEFAULT_TARGET) — gates can only be raised." >&2
   exit 2
 fi
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-SUMMARY_FILES=(
-  "$REPO_ROOT/apps/dashboard/coverage/coverage-summary.json"
-  "$REPO_ROOT/packages/shared/coverage/coverage-summary.json"
+LCOV_SPECS=(
+  "apps/dashboard:$REPO_ROOT/apps/dashboard/coverage/lcov.info"
+  "packages/shared:$REPO_ROOT/packages/shared/coverage/lcov.info"
 )
 
-for f in "${SUMMARY_FILES[@]}"; do
+for spec in "${LCOV_SPECS[@]}"; do
+  f="${spec#*:}"
   if [[ ! -f "$f" ]]; then
-    echo "missing $f; run 'pnpm dashboard:test:cover' first" >&2
+    echo "missing $f; run 'bun run dashboard:test:cover' first" >&2
     exit 1
   fi
 done
 
-# Exempt-structural shells, barrels, and pure View .tsx components are
-# excluded in apps/dashboard/vitest.config.ts.
-EXEMPT_STRUCTURAL=""
-
-# Baseline floors. repo-relative file → minimum statements percent (integer).
-# Floor is the regression bar; the target is DEFAULT_TARGET. Lift a file
-# above DEFAULT_TARGET and drop its baseline entry in a dedicated
-# follow-up commit.
-BASELINE_FLOORS=""
-
-# Build a single tab-separated stream of `repo_relative_path\tpct` for
-# every covered file across both workspaces. Node 26+ provides the
-# JSON parser; we relativize the absolute keys vitest emits so the
-# baseline map only ever uses stable repo-relative paths.
-ENTRIES=$(REPO_ROOT="$REPO_ROOT" node -e '
+REPO_ROOT="$REPO_ROOT" MIN_PCT="$MIN_PCT" bun -e '
 const fs = require("node:fs");
 const path = require("node:path");
+
 const root = process.env.REPO_ROOT;
-const paths = process.argv.slice(1);
-let lines = [];
-for (const p of paths) {
-  const summary = JSON.parse(fs.readFileSync(p, "utf8"));
+const target = Number(process.env.MIN_PCT);
+const specs = process.argv.slice(1);
+
+let fail = 0;
+let okCount = 0;
+
+for (const spec of specs) {
+  const sep = spec.indexOf(":");
+  const pkgDir = path.join(root, spec.slice(0, sep));
+  const lcovPath = spec.slice(sep + 1);
+  const text = fs.readFileSync(lcovPath, "utf8");
+  let cur = null;
   let matched = 0;
-  for (const [absKey, metrics] of Object.entries(summary)) {
-    if (absKey === "total") continue;
-    if (!path.isAbsolute(absKey)) {
-      throw new Error(`unexpected non-absolute key in ${p}: ${absKey}`);
+
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (line.startsWith("SF:")) {
+      const sf = line.slice(3);
+      const fromRoot = path.resolve(root, sf);
+      const fromPkg = path.resolve(pkgDir, sf);
+      const abs = path.isAbsolute(sf)
+        ? sf
+        : fs.existsSync(fromRoot)
+          ? fromRoot
+          : fromPkg;
+      const rel = path.relative(root, abs).replaceAll(path.sep, "/");
+      if (rel.startsWith("..") || path.isAbsolute(rel)) {
+        throw new Error(`key escapes repo root: ${sf} -> ${rel}`);
+      }
+      cur = { file: rel, lf: 0, lh: 0, fnf: 0, fnh: 0 };
+    } else if (cur && line.startsWith("LF:")) {
+      cur.lf = Number(line.slice(3)) || 0;
+    } else if (cur && line.startsWith("LH:")) {
+      cur.lh = Number(line.slice(3)) || 0;
+    } else if (cur && line.startsWith("FNF:")) {
+      cur.fnf = Number(line.slice(4)) || 0;
+    } else if (cur && line.startsWith("FNH:")) {
+      cur.fnh = Number(line.slice(4)) || 0;
+    } else if (line === "end_of_record" && cur) {
+      matched++;
+      const linePct = cur.lf === 0 ? 100 : (cur.lh * 100) / cur.lf;
+      const funcPct = cur.fnf === 0 ? 100 : (cur.fnh * 100) / cur.fnf;
+      if (linePct + 1e-9 < target || funcPct + 1e-9 < target) {
+        console.error(
+          `FAIL               ${cur.file.padEnd(65)}  lines=${linePct.toFixed(2)}%  funcs=${funcPct.toFixed(2)}%  target=${target}`,
+        );
+        fail = 1;
+      } else {
+        console.log(
+          `OK                 ${cur.file.padEnd(65)}  lines=${linePct.toFixed(2)}%  funcs=${funcPct.toFixed(2)}%  (>=${target})`,
+        );
+        okCount++;
+      }
+      cur = null;
     }
-    const rel = path.relative(root, absKey);
-    if (rel.startsWith("..") || path.isAbsolute(rel)) {
-      throw new Error(`key escapes repo root: ${absKey} → ${rel}`);
-    }
-    matched++;
-    lines.push(`${rel}\t${metrics.statements.pct.toFixed(2)}`);
   }
   if (matched === 0) {
-    throw new Error(`no entries in ${p}; coverage report empty?`);
+    throw new Error(`no entries in ${lcovPath}; coverage report empty?`);
   }
 }
-process.stdout.write(lines.join("\n") + "\n");
-' "${SUMMARY_FILES[@]}")
 
-echo "$ENTRIES" | awk \
-  -v TARGET="$MIN_PCT" \
-  -v EXEMPT_DATA_FILE=<(printf '%s\n' "$EXEMPT_STRUCTURAL") \
-  -v BASELINE_DATA_FILE=<(printf '%s\n' "$BASELINE_FLOORS") '
-  BEGIN {
-    FS = "\t"
-    while ((getline line < EXEMPT_DATA_FILE) > 0) {
-      if (line == "") continue
-      eq = index(line, "=")
-      if (eq == 0) continue
-      exempt[substr(line, 1, eq - 1)] = substr(line, eq + 1)
-    }
-    close(EXEMPT_DATA_FILE)
-    while ((getline line < BASELINE_DATA_FILE) > 0) {
-      if (line == "") continue
-      eq = index(line, "=")
-      if (eq == 0) continue
-      baseline[substr(line, 1, eq - 1)] = substr(line, eq + 1) + 0
-    }
-    close(BASELINE_DATA_FILE)
-    fail = 0
-    ok_count = 0
-    baseline_count = 0
-    exempt_count = 0
-    exempt_used_count = 0
-  }
-
-  {
-    rel = $1
-    pct = $2 + 0
-    if (rel in exempt) {
-      printf "EXEMPT-STRUCTURAL  %-65s  reason=%s\n", rel, exempt[rel]
-      exempt_used[rel] = 1
-      exempt_used_count++
-      next
-    }
-    if (rel in baseline) {
-      floor = baseline[rel]
-      if (pct + 0 < floor + 0) {
-        printf "FAIL               %-65s  %6.2f%%  baseline_floor=%d target=%d\n", rel, pct, floor, TARGET > "/dev/stderr"
-        fail = 1
-      } else {
-        printf "BASELINE           %-65s  %6.2f%%  (floor=%d, target=%d)\n", rel, pct, floor, TARGET
-        baseline_count++
-      }
-      baseline_seen[rel] = 1
-      next
-    }
-    if (pct + 0 < TARGET + 0) {
-      printf "FAIL               %-65s  %6.2f%%  target=%d (no baseline allowed; lift to ≥%d)\n", rel, pct, TARGET, TARGET > "/dev/stderr"
-      fail = 1
-    } else {
-      printf "OK                 %-65s  %6.2f%%  (≥%d)\n", rel, pct, TARGET
-      ok_count++
-    }
-  }
-
-  END {
-    # Stale baseline/exempt entries (the file no longer appears in
-    # the coverage report) are a hard error so the map cannot rot.
-    for (f in baseline) {
-      if (!(f in baseline_seen)) {
-        printf "FAIL               %-65s  baseline entry stale; file not in coverage report\n", f > "/dev/stderr"
-        fail = 1
-      }
-    }
-    for (f in exempt) {
-      if (!(f in exempt_used)) {
-        printf "FAIL               %-65s  exempt-structural entry stale; file not in coverage report\n", f > "/dev/stderr"
-        fail = 1
-      }
-    }
-    # Total expected exempt entries vs entries actually used.
-    expected_exempt = 0
-    for (f in exempt) expected_exempt++
-    printf "\nSummary: target=%d%%  ok=%d  baseline_floors=%d  structural_exempt=%d\n", TARGET, ok_count, baseline_count, expected_exempt
-    if (fail) exit 1
-  }
-'
+console.log(`\nSummary: target=${target}%  ok=${okCount}  metrics=lines,functions`);
+process.exit(fail);
+' "${LCOV_SPECS[@]}"

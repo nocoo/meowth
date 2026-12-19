@@ -247,8 +247,7 @@ async function runForType(type: BackendType): Promise<void> {
       throw new Error(`HTTP ${r.status}`);
     }
     const lastEvent = r.events[r.events.length - 1] as
-      | { type: string; payload: { status: string; error?: string } }
-      | undefined;
+      { type: string; payload: { status: string; error?: string } } | undefined;
     if (lastEvent?.type !== 'session_ended') {
       throw new Error(`last event not session_ended: ${JSON.stringify(lastEvent ?? {})}`);
     }
@@ -280,7 +279,7 @@ async function runForType(type: BackendType): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  execFileSync('pnpm', ['daemon:build'], { stdio: 'inherit', cwd: REPO_ROOT });
+  execFileSync('bun', ['run', 'daemon:build'], { stdio: 'inherit', cwd: REPO_ROOT });
   meowthdBinary = buildMeowthd('meowthd-real-backends-l2');
   for (const type of SUPPORTED_TYPES) {
     await runForType(type);

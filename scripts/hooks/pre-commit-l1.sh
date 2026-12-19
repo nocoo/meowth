@@ -49,30 +49,51 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 trap 'exit 129' HUP
 
-echo "pre-commit: G2 staged secret scan"
-pnpm scan:gitleaks:staged
+echo "pre-commit: G1 staged secret scan"
+command -v gitleaks >/dev/null 2>&1 || {
+  echo "pre-commit: gitleaks is required" >&2
+  exit 1
+}
+gitleaks git --staged --no-banner --redact
 
 snapshot="$(mktemp -d "${TMPDIR:-/tmp}/meowth-index-XXXXXX")"
-git checkout-index --all --prefix="$snapshot/"
+git checkout-index --all --force --prefix="$snapshot/"
 
 if [[ ! -d "$repo/node_modules" ]]; then
-  echo "pre-commit: node_modules is required; run pnpm install" >&2
+  echo "pre-commit: node_modules is required; run bun install" >&2
   exit 1
 fi
-if [[ ! -f "$snapshot/package.json" ]] || [[ ! -f "$snapshot/pnpm-lock.yaml" ]]; then
-  echo "pre-commit: staged package.json and pnpm-lock.yaml are required" >&2
+if [[ ! -f "$snapshot/package.json" ]] || [[ ! -f "$snapshot/bun.lock" ]]; then
+  echo "pre-commit: staged package.json and bun.lock are required" >&2
   exit 1
 fi
-if ! cmp -s "$snapshot/package.json" "$repo/package.json" || ! cmp -s "$snapshot/pnpm-lock.yaml" "$repo/pnpm-lock.yaml"; then
-  echo "pre-commit: staged package.json/pnpm-lock.yaml must match installed worktree copies" >&2
+if ! cmp -s "$snapshot/package.json" "$repo/package.json" || ! cmp -s "$snapshot/bun.lock" "$repo/bun.lock"; then
+  echo "pre-commit: staged package.json/bun.lock must match installed worktree copies" >&2
   exit 1
 fi
 
-mkdir -p "$snapshot/node_modules" "$snapshot/.cache"
-for entry in "$repo/node_modules"/*; do
-  [[ -e "$entry" ]] || continue
-  ln -s "$entry" "$snapshot/node_modules/$(basename "$entry")"
-done
+link_node_modules() {
+  local rel="$1"
+  if [[ -d "$repo/$rel" ]]; then
+    mkdir -p "$snapshot/$rel"
+    for entry in "$repo/$rel"/*; do
+      [[ -e "$entry" ]] || continue
+      ln -s "$entry" "$snapshot/$rel/$(basename "$entry")"
+    done
+    for entry in "$repo/$rel"/.*; do
+      local base
+      base="$(basename "$entry")"
+      [[ "$base" == "." || "$base" == ".." ]] && continue
+      [[ -e "$entry" ]] || continue
+      ln -s "$entry" "$snapshot/$rel/$base"
+    done
+  fi
+}
+
+link_node_modules "node_modules"
+link_node_modules "apps/dashboard/node_modules"
+link_node_modules "packages/shared/node_modules"
+mkdir -p "$snapshot/.cache"
 export XDG_CACHE_HOME="$snapshot/.cache"
 export XDG_STATE_HOME="$snapshot/.cache"
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
@@ -84,20 +105,22 @@ cd "$snapshot"
 export MEOWTH_REPO_ROOT="$repo"
 
 echo "pre-commit: hook contract tests"
-pnpm test:hooks
+bun run test:hooks
 
 echo "pre-commit: G1 static (check-only)"
-pnpm daemon:g1
-pnpm dashboard:g1
+bun fmt --check --no-script
+bun lint --no-script --max-warnings=0
+bun run daemon:g1
+bun run dashboard:g1
 
 echo "pre-commit: L1 unit tests + package coverage gates"
 parallel_fail=0
 (
-  pnpm daemon:test:cover && pnpm daemon:cover:check
+  bun run daemon:test:cover && bun run daemon:cover:check
 ) &
 pid_daemon=$!
 (
-  pnpm dashboard:test:cover && pnpm dashboard:cover:check
+  bun run dashboard:test:cover && bun run dashboard:cover:check
 ) &
 pid_dashboard=$!
 wait "$pid_daemon" || parallel_fail=1
@@ -106,6 +129,6 @@ if [[ "$parallel_fail" -ne 0 ]]; then
   exit 1
 fi
 
-echo "pre-commit: L1 TypeScript four-metric gate"
+echo "pre-commit: L1 TypeScript merged coverage gate"
 export REPO_ROOT="$snapshot"
 bash scripts/check-l1-ts-four-metrics.sh

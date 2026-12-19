@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Phase 3.25 — daemon per-package coverage gate (S-tier, baseline floors).
 #
-# Reads daemon/coverage.out (produced by `pnpm daemon:test:cover`) and
+# Reads daemon/coverage.out (produced by `bun run daemon:test:cover`) and
 # computes per-package statement coverage directly from the coverprofile
 # (so cmd/meowthd is excluded from the gate rather than being averaged
 # into a single-total figure).
@@ -49,7 +49,7 @@ EOF
 fi
 
 if [[ ! -f "$COVER_FILE" ]]; then
-  echo "missing $COVER_FILE; run 'pnpm daemon:test:cover' first" >&2
+  echo "missing $COVER_FILE; run 'bun run daemon:test:cover' first" >&2
   exit 1
 fi
 

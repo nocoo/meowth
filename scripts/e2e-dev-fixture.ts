@@ -74,22 +74,22 @@ function cleanup(): void {
 
 process.on('exit', cleanup);
 process.on('SIGINT', () => {
-  if (serveRef !== undefined) serveRef.kill('SIGTERM');
+  if (serveRef.current !== undefined) serveRef.current.kill('SIGTERM');
   cleanup();
   process.exit(130);
 });
 process.on('SIGTERM', () => {
-  if (serveRef !== undefined) serveRef.kill('SIGTERM');
+  if (serveRef.current !== undefined) serveRef.current.kill('SIGTERM');
   cleanup();
   process.exit(143);
 });
 process.on('SIGHUP', () => {
-  if (serveRef !== undefined) serveRef.kill('SIGTERM');
+  if (serveRef.current !== undefined) serveRef.current.kill('SIGTERM');
   cleanup();
   process.exit(129);
 });
 
-let serveRef: ReturnType<typeof spawn> | undefined;
+const serveRef: { current?: ReturnType<typeof spawn> } = {};
 
 // Build meowthd once and exec it directly so a SIGTERM from
 // Playwright reaches the actual daemon rather than a `go run`
@@ -133,7 +133,7 @@ const serve = spawn(meowthdBinary, ['serve', '--listen-addr', '127.0.0.1:47041']
   },
   stdio: ['ignore', 'inherit', 'inherit'],
 });
-serveRef = serve;
+serveRef.current = serve;
 
 serve.on('exit', (code, signal) => {
   log(`meowthd serve exited code=${code} signal=${signal}`);

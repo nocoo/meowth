@@ -1,0 +1,21 @@
+#!/usr/bin/env sh
+set -e
+
+echo "pre-push: project-level type-check + vet"
+bun run daemon:vet
+bun run dashboard:typecheck
+
+echo "pre-push: L1 + coverage gate (daemon + dashboard)"
+bun run daemon:test:cover
+bun run daemon:cover:check
+bun run dashboard:test:cover
+bun run dashboard:cover:check
+bun run check:l1:ts-four-metrics
+
+echo "pre-push: L2"
+bun run test:l2
+
+echo "pre-push: G2 (osv + gitleaks + govulncheck)"
+bun run scan:g2
+
+echo "pre-push: OK"

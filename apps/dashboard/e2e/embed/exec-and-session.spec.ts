@@ -36,7 +36,7 @@ test('fake claude exec → session detail renders happy fixture content + sessio
       // then surface the daemon's problem.type / status for the
       // test failure message — never include the bearer in the
       // thrown error.
-      let body = '';
+      let body: string;
       try {
         body = await r.text();
       } catch {

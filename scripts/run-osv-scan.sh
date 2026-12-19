@@ -12,7 +12,7 @@
 set -euo pipefail
 
 EXPECTED="${OSV_SCANNER_VERSION_HINT:-2.3.8}"
-LOCKFILE="${OSV_LOCKFILE:-pnpm-lock.yaml}"
+LOCKFILE="${OSV_LOCKFILE:-bun.lock}"
 CONFIG="${OSV_CONFIG:-osv-scanner.toml}"
 
 if ! command -v osv-scanner >/dev/null 2>&1; then
