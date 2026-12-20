@@ -4,6 +4,12 @@ All notable changes to **Meowth** — the macOS coding-agent bridge — are reco
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.11] - 2026-12-20
+
+### Changed
+
+- Upgrade `@nocoo/basalt` to `3.7.0` and adopt structured `SidebarItem` controls in the dashboard sidebar (`dd2603c`).
+
 ## [0.7.10] - 2026-12-19
 
 ### Changed
