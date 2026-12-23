@@ -42,8 +42,8 @@ jobs:
         if: always()
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-  s2-lint:
-    name: "S2: Lint"
+  s2-lint-bun:
+    name: "S2: Lint (Bun)"
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -59,6 +59,23 @@ jobs:
           max-warnings: "0"
           install-deps: "true"
           install-policy: "blocked"
+      - run: bun run dashboard:depcruise
+      - run: bun run scan:dashboard-source
+      - name: Record tested SHA
+        id: record-sha
+        if: always()
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  s2-lint-go:
+    name: "S2: Lint (Go)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      tested-sha: ${{ steps.record-sha.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
         with:
           go-version-file: daemon/go.mod
@@ -85,17 +102,19 @@ jobs:
             chmod +x "$BIN_DIR/golangci-lint"
           fi
           "$BIN_DIR/golangci-lint" version | grep -qF "2.14.0"
-      - name: Ensure ripgrep
+      - name: S2 daemon fmt check
+        working-directory: daemon
         run: |
-          if ! command -v rg >/dev/null 2>&1; then
-            sudo apt-get update && sudo apt-get install -y ripgrep
+          set -euo pipefail
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "$unformatted"
+            echo "gofmt: files above are not formatted; run gofmt -w" >&2
+            exit 1
           fi
-      - run: bun run daemon:fmt:check
       - name: S2 daemon lint
         working-directory: daemon
         run: golangci-lint run
-      - run: bun run dashboard:depcruise
-      - run: bun run scan:dashboard-source
       - name: Record tested SHA
         id: record-sha
         if: always()
@@ -270,11 +289,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: Ensure ripgrep
-        run: |
-          if ! command -v rg >/dev/null 2>&1; then
-            sudo apt-get update && sudo apt-get install -y ripgrep
-          fi
       - name: L1 dashboard and shared unit tests and coverage
         uses: nocoo/base-ci/.github/actions/bun-test@38ddab065c72a86abb85ebf9d88404fc95e257aa # v2026.29
         with:
@@ -384,7 +398,8 @@ jobs:
     runs-on: ubuntu-latest
     needs:
       - s1-typecheck
-      - s2-lint
+      - s2-lint-bun
+      - s2-lint-go
       - s3-workflow-lint
       - g1-secret-scan
       - g2-dependency-vulnerabilities
@@ -409,7 +424,8 @@ jobs:
           expected-sha: ${{ github.sha }}
           required-jobs: |
             s1-typecheck=S1: Types
-            s2-lint=S2: Lint
+            s2-lint-bun=S2: Lint (Bun)
+            s2-lint-go=S2: Lint (Go)
             s3-workflow-lint=S3: Workflow
             g1-secret-scan=G1: Secrets
             g2-dependency-vulnerabilities=G2: Dependencies
