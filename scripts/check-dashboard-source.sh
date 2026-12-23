@@ -16,68 +16,112 @@ set -euo pipefail
 SRC="${1:-apps/dashboard/src}"
 HTML="${2:-apps/dashboard/index.html}"
 
-if ! command -v rg >/dev/null 2>&1; then
-  echo "::error::ripgrep (rg) not installed; install it (e.g. brew install ripgrep)" >&2
+if ! command -v bun >/dev/null 2>&1; then
+  echo "::error::bun not installed" >&2
   exit 2
 fi
 
-fail() {
-  echo "::error::$1" >&2
-  exit 1
+SRC="$SRC" HTML="$HTML" bun -e '
+const fs = require("node:fs");
+const path = require("node:path");
+
+const srcDir = process.env.SRC;
+const htmlFile = process.env.HTML;
+
+function collectFiles(target) {
+  if (!target || !fs.existsSync(target)) return [];
+  const stat = fs.statSync(target);
+  if (stat.isFile()) return [target];
+  if (!stat.isDirectory()) return [];
+  const out = [];
+  const stack = [target];
+  while (stack.length > 0) {
+    const dir = stack.pop();
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+    entries.sort((a, b) => a.name.localeCompare(b.name));
+    for (const entry of entries) {
+      if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        stack.push(full);
+      } else if (entry.isFile()) {
+        out.push(full);
+      }
+    }
+  }
+  return out;
 }
 
-# check_pattern PATTERN DESC PATH [PATH...]
-# Fails fast (with rg -n output) on first hit. set -e friendly:
-# the `rg` probe is wrapped in `if ... >/dev/null 2>&1; then`.
-check_pattern() {
-  local pattern="$1" desc="$2"
-  shift 2
-  if rg -nU "$pattern" "$@" >/dev/null 2>&1; then
-    rg -nU "$pattern" "$@" >&2 || true
-    fail "$desc"
-  fi
+const fileCache = new Map();
+function readText(filePath) {
+  if (!fileCache.has(filePath)) {
+    fileCache.set(filePath, fs.readFileSync(filePath, "utf8"));
+  }
+  return fileCache.get(filePath);
 }
 
-# Filter out paths we explicitly exempt from the console rule.
-# Currently only `<SRC>/lib/logger.ts` is allowed direct `console.*`
-# (07 §11 G1 static / §8 logger redaction). The file does not exist
-# in this phase, so the allowlist is harmless until 3.16.
-check_console_outside_logger() {
-  local hits
-  hits=$(rg -n 'console\.(error|warn|log|info|debug|trace)\s*\(' "$SRC" 2>/dev/null || true)
-  if [ -z "$hits" ]; then
-    return 0
-  fi
-  local violations
-  violations=$(echo "$hits" | grep -vE '(^|/)lib/logger\.ts:' || true)
-  if [ -n "$violations" ]; then
-    echo "$violations" >&2
-    fail "direct console.* outside src/lib/logger.ts"
-  fi
+function lineNumberAt(text, index) {
+  let line = 1;
+  for (let i = 0; i < index; i++) {
+    if (text.charCodeAt(i) === 10) line++;
+  }
+  return line;
 }
 
-# 1) Remote refs in source / HTML.
-# Navigation anchors are allowed; remote link resources are not.
-check_pattern 'src=["'\'']https?://' 'remote <script src=> in source' "$SRC" "$HTML"
-check_pattern '(?i)<link\b[^>]*\bhref\s*=\s*["'\'']https?://' 'remote <link href=> in source' --multiline --ignore-case "$SRC" "$HTML"
-check_pattern '@import\s+url\(["'\'']https?:' 'remote @import url() in source' "$SRC"
+function checkPattern(regex, desc, targets, excludeFile) {
+  const hits = [];
+  for (const target of targets) {
+    for (const file of collectFiles(target)) {
+      const norm = file.replaceAll(path.sep, "/");
+      if (excludeFile && excludeFile(norm)) continue;
+      const text = readText(file);
+      const flags = regex.flags.includes("g") ? regex.flags : `${regex.flags}g`;
+      const re = new RegExp(regex.source, flags);
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        const lineNo = lineNumberAt(text, m.index);
+        const lineStart = text.lastIndexOf("\n", m.index - 1) + 1;
+        const lineEnd = text.indexOf("\n", m.index);
+        const lineText = text.slice(lineStart, lineEnd === -1 ? text.length : lineEnd);
+        hits.push(`${file}:${lineNo}:${lineText}`);
+        if (m[0].length === 0) re.lastIndex++;
+      }
+    }
+  }
+  if (hits.length > 0) {
+    console.error(hits.join("\n"));
+    console.error(`::error::${desc}`);
+    process.exit(1);
+  }
+}
 
-# 2) Dynamic code.
-check_pattern 'eval\s*\(' 'eval() in source' "$SRC"
-check_pattern 'new\s+Function\s*\(' 'new Function() in source' "$SRC"
+// 1) Remote refs in source / HTML.
+// Navigation anchors are allowed; remote link resources are not.
+checkPattern(/src=["\x27]https?:\/\//, "remote <script src=> in source", [srcDir, htmlFile]);
+checkPattern(/<link\b[^>]*\bhref\s*=\s*["\x27]https?:\/\//i, "remote <link href=> in source", [srcDir, htmlFile]);
+checkPattern(/@import\s+url\(["\x27]https?:/, "remote @import url() in source", [srcDir]);
 
-# 3) dangerouslySetInnerHTML (Biome already covers; rg backstop).
-check_pattern 'dangerouslySetInnerHTML' 'dangerouslySetInnerHTML in source' "$SRC"
+// 2) Dynamic code.
+checkPattern(/eval\s*\(/, "eval() in source", [srcDir]);
+checkPattern(/new\s+Function\s*\(/, "new Function() in source", [srcDir]);
 
-# 4) Direct console.* outside the logger.
-check_console_outside_logger
+// 3) dangerouslySetInnerHTML (oxlint/Biome already covers; backstop).
+checkPattern(/dangerouslySetInnerHTML/, "dangerouslySetInnerHTML in source", [srcDir]);
 
-# 5) MVVM: pages must not import models (docs/architecture/06 §6.2).
-# dependency-cruiser@16.10.4 cannot parse TypeScript 7, so this rg
-# check is the live gate.
-if [ -d "$SRC/pages" ]; then
-  check_pattern "['\"]@/models/|['\"](\\.\\./)+models/" \
-    'pages must not import models' "$SRC/pages"
-fi
+// 4) Direct console.* outside the logger.
+checkPattern(
+  /console\.(error|warn|log|info|debug|trace)\s*\(/,
+  "direct console.* outside src/lib/logger.ts",
+  [srcDir],
+  (norm) => /(^|\/)lib\/logger\.ts$/.test(norm),
+);
 
-echo "dashboard source scan: OK"
+// 5) MVVM: pages must not import models (docs/architecture/06 §6.2).
+// dependency-cruiser cannot parse TypeScript 7, so this check is the live gate.
+const pagesDir = path.join(srcDir, "pages");
+if (fs.existsSync(pagesDir) && fs.statSync(pagesDir).isDirectory()) {
+  checkPattern(/[\x27"]@\/models\/|[\x27"](\.\.\/)+models\//, "pages must not import models", [pagesDir]);
+}
+
+console.log("dashboard source scan: OK");
+'
