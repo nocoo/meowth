@@ -46,6 +46,6 @@
     "dependency-cruiser": "18.9.1",
     "jsdom": "~31.3.0",
     "tailwindcss": "4.3.5",
-    "vite": "8.4.1"
+    "vite": "8.4.5"
   }
 }

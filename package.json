@@ -62,7 +62,7 @@
     "packages/*"
   ],
   "overrides": {
-    "vite": "8.4.1",
+    "vite": "8.4.5",
     "esbuild": "0.28.1",
     "js-yaml": "4.3.2",
     "fast-uri": "3.1.9",
