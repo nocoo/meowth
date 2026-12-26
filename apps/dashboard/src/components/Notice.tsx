@@ -1,32 +1,20 @@
-import { cva, type VariantProps } from 'class-variance-authority';
-import type { HTMLAttributes } from 'react';
-import { cn } from '@/lib/utils';
+import { Banner, type BannerProps } from '@nocoo/basalt/components/banner';
 
-const noticeVariants = cva('rounded-basalt-widget border p-3 text-sm leading-relaxed', {
-  variants: {
-    variant: {
-      info: 'border-basalt-info/20 bg-basalt-info-tint text-basalt-info',
-      success:
-        'border-basalt-heatmap-green-4/20 bg-basalt-heatmap-green-1/30 text-basalt-heatmap-green-4',
-      warning: 'border-basalt-warning/20 bg-basalt-warning-tint text-basalt-warning',
-      destructive: 'border-basalt-danger/20 bg-basalt-danger-tint text-basalt-danger',
-    },
-  },
-  defaultVariants: { variant: 'info' },
-});
+export type NoticeVariant = 'info' | 'success' | 'warning' | 'destructive';
 
-export interface NoticeProps
-  extends HTMLAttributes<HTMLDivElement>, VariantProps<typeof noticeVariants> {}
+const VARIANT_TO_TONE: Record<NoticeVariant, NonNullable<BannerProps['tone']>> = {
+  info: 'info',
+  success: 'success',
+  warning: 'warning',
+  destructive: 'danger',
+};
 
-function Notice({ className, variant, ...props }: NoticeProps) {
-  return (
-    <div
-      role="status"
-      data-slot="notice"
-      className={cn(noticeVariants({ variant }), className)}
-      {...props}
-    />
-  );
+export interface NoticeProps extends Omit<BannerProps, 'tone' | 'title' | 'description'> {
+  variant?: NoticeVariant;
 }
 
-export { Notice, noticeVariants };
+function Notice({ variant = 'info', role = 'status', ...props }: NoticeProps) {
+  return <Banner tone={VARIANT_TO_TONE[variant]} role={role} data-slot="notice" {...props} />;
+}
+
+export { Notice };

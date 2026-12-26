@@ -1,6 +1,7 @@
 import { Badge, LayerCard } from '@nocoo/basalt';
-import { Button } from '@nocoo/basalt/components/button';
+import { LinkButton } from '@nocoo/basalt/components/button';
 import { SectionRule } from '@nocoo/basalt/components/section-rule';
+import { StatCard, StatGrid } from '@nocoo/basalt/components/stat-card';
 import {
   Activity,
   ArrowUpRight,
@@ -11,7 +12,6 @@ import {
 } from '@nocoo/basalt/icons';
 import { Link } from 'react-router';
 import SessionStatusBadge from '@/components/SessionStatusBadge';
-import StatCard from '@/components/StatCard';
 import { displayLabel } from '@/lib/labels';
 import type { OverviewData } from '@/viewmodels/useOverviewViewModel';
 
@@ -26,12 +26,12 @@ export default function OverviewContent({ data }: OverviewContentProps) {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+      <StatGrid columns={4}>
         <StatCard
           title="Daemon"
-          icon={Activity}
-          description="Local service connection"
-          body={
+          icon={<Activity strokeWidth={1.5} aria-hidden="true" />}
+          subtitle="Local service connection"
+          status={
             <Badge tone={reachable ? 'success' : 'warning'} dot>
               {reachable ? 'Reachable' : 'Unknown'}
             </Badge>
@@ -39,63 +39,55 @@ export default function OverviewContent({ data }: OverviewContentProps) {
         />
         <StatCard
           title="Tokens"
-          icon={KeyRound}
-          body={tokens.length}
-          description="Access credentials"
+          icon={<KeyRound strokeWidth={1.5} aria-hidden="true" />}
+          value={tokens.length}
+          subtitle="Access credentials"
         />
         <StatCard
           title="Recent sessions"
-          icon={ListTree}
-          body={sessions.length}
-          description="Most recent agent runs"
+          icon={<ListTree strokeWidth={1.5} aria-hidden="true" />}
+          value={sessions.length}
+          subtitle="Most recent agent runs"
         />
         <StatCard
           title="Agents installed"
-          icon={Bot}
-          body={`${installed} / ${agents.length}`}
-          description="Local coding backends"
+          icon={<Bot strokeWidth={1.5} aria-hidden="true" />}
+          value={`${installed} / ${agents.length}`}
+          subtitle="Local coding backends"
         />
-      </div>
+      </StatGrid>
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <section className="min-w-0 space-y-3" aria-label="Recent activity">
           <SectionRule
             title="Recent activity"
             actions={
-              <Button asChild variant="ghost" size="sm">
-                <Link to="/sessions">
-                  View sessions
-                  <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                </Link>
-              </Button>
+              <LinkButton href="/sessions" variant="ghost" size="sm">
+                View sessions
+                <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              </LinkButton>
             }
           />
-          <LayerCard padding="none" outlined className="overflow-hidden">
+          <LayerCard padding="none" outlined>
             {sessions.length === 0 ? (
-              <div className="flex flex-col items-center gap-3 px-6 py-10 text-center">
-                <ListTree
-                  className="h-6 w-6 text-basalt-muted-foreground"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-                <p className="text-sm font-medium">No sessions yet</p>
-                <p className="max-w-xs text-sm text-basalt-muted-foreground">
-                  Start a conversation with a local agent to see activity here.
-                </p>
-                <Button asChild variant="outline" size="sm">
-                  <Link to="/chat">
+              <LayerCard.Empty
+                icon={<ListTree className="h-6 w-6" strokeWidth={1.5} aria-hidden="true" />}
+                title="No sessions yet"
+                description="Start a conversation with a local agent to see activity here."
+                action={
+                  <LinkButton href="/chat" variant="outline" size="sm">
                     <MessageSquare className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                     Open chat
-                  </Link>
-                </Button>
-              </div>
+                  </LinkButton>
+                }
+              />
             ) : (
               <ul className="divide-y divide-basalt-border/60">
                 {sessions.slice(0, 5).map((session) => (
                   <li key={session.id}>
                     <Link
                       to={`/sessions/${session.id}`}
-                      className="flex min-w-0 items-center gap-3 px-5 py-4 transition-colors hover:bg-basalt-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-basalt-ring"
+                      className="basalt-focus basalt-focus-inset flex min-w-0 items-center gap-3 p-4 transition-colors hover:bg-basalt-hover"
                     >
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-basalt-widget bg-basalt-accent text-basalt-muted-foreground">
                         <MessageSquare className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
@@ -122,21 +114,19 @@ export default function OverviewContent({ data }: OverviewContentProps) {
           <SectionRule
             title="Agent availability"
             actions={
-              <Button asChild variant="ghost" size="sm">
-                <Link to="/agents">
-                  View agents
-                  <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                </Link>
-              </Button>
+              <LinkButton href="/agents" variant="ghost" size="sm">
+                View agents
+                <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              </LinkButton>
             }
           />
-          <LayerCard padding="none" outlined className="overflow-hidden">
+          <LayerCard padding="none" outlined>
             {agents.length === 0 ? (
-              <p className="p-6 text-sm text-basalt-muted-foreground">No backends reported.</p>
+              <LayerCard.Empty title="No backends reported." />
             ) : (
               <ul className="divide-y divide-basalt-border/60">
                 {agents.map((agent) => (
-                  <li key={agent.type} className="flex items-center gap-3 px-5 py-3.5">
+                  <li key={agent.type} className="flex items-center gap-3 px-4 py-3">
                     <Bot
                       className="h-4 w-4 shrink-0 text-basalt-muted-foreground"
                       strokeWidth={1.5}

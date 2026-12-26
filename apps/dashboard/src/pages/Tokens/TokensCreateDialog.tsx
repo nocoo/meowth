@@ -6,9 +6,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  Label,
 } from '@nocoo/basalt';
 import { Button } from '@nocoo/basalt/components/button';
+import { Field } from '@nocoo/basalt/components/field';
 import { Input } from '@nocoo/basalt/components/input';
 import { type ReactElement, useId } from 'react';
 import { Notice } from '@/components/Notice';
@@ -69,8 +69,7 @@ function NameStep({ vm }: { vm: TokensViewModel }) {
           Name the token so you can tell it apart later. The secret is shown only once.
         </DialogDescription>
       </DialogHeader>
-      <div className="space-y-1.5">
-        <Label htmlFor={nameId}>Name</Label>
+      <Field htmlFor={nameId} label="Name">
         <Input
           id={nameId}
           type="text"
@@ -78,14 +77,14 @@ function NameStep({ vm }: { vm: TokensViewModel }) {
           onChange={(e) => vm.setCreateName(e.target.value)}
           placeholder="ci-bot, laptop, ..."
         />
-      </div>
+      </Field>
       {errorMessage !== null ? (
         <Notice variant="destructive" role="alert">
           {errorMessage}
         </Notice>
       ) : null}
       <DialogFooter>
-        <Button type="button" variant="outline" size="sm" onClick={vm.closeCreateModal}>
+        <Button type="button" variant="outline" onClick={vm.closeCreateModal}>
           Cancel
         </Button>
         <Button type="submit" disabled={submitting}>
@@ -108,7 +107,7 @@ function RevealStep({
   return (
     <div className="space-y-4">
       <DialogHeader>
-        <h3 className="text-lg font-semibold leading-none tracking-tight">Token created</h3>
+        <h3 className="text-basalt-xl font-semibold leading-none tracking-tight">Token created</h3>
         <DialogDescription>
           Copy <span className="font-mono">{createdName}</span> now. Meowth does not store the
           plaintext value; once you close this dialog, it cannot be shown again.

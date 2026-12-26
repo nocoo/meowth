@@ -1,4 +1,13 @@
+import { LayerCard } from '@nocoo/basalt';
 import { Code, CodeHighlighted } from '@nocoo/basalt/components/code';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@nocoo/basalt/components/table';
 import { memo, type ReactElement } from 'react';
 import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -31,14 +40,8 @@ function MarkdownCode({ children }: { children?: React.ReactNode }) {
   const label = LANGUAGE_LABELS[language] ?? displayLabel(language);
 
   return (
-    <div className="chat-code" data-language={language}>
-      <CodeHighlighted
-        code={content}
-        title={label}
-        aria-label={`${label} code`}
-        tabIndex={0}
-        className="max-w-full rounded-none border-0 bg-transparent text-[13px] shadow-none ring-0"
-      />
+    <div className="my-4 max-w-full" data-language={language}>
+      <CodeHighlighted code={content} title={label} aria-label={`${label} code`} />
     </div>
   );
 }
@@ -63,11 +66,17 @@ const components: Components = {
       <span>{alt}</span>
     ),
   table: ({ children }) => (
-    // biome-ignore lint/a11y/noNoninteractiveTabindex: Scrollable tables need keyboard focus for horizontal navigation.
-    <section className="chat-table" aria-label="Table" tabIndex={0}>
-      <table>{children}</table>
-    </section>
+    <LayerCard padding="none" outlined className="my-4">
+      <div className="w-full overflow-x-auto">
+        <Table density="compact">{children}</Table>
+      </div>
+    </LayerCard>
   ),
+  thead: ({ children }) => <TableHeader>{children}</TableHeader>,
+  tbody: ({ children }) => <TableBody>{children}</TableBody>,
+  tr: ({ children }) => <TableRow>{children}</TableRow>,
+  th: ({ children }) => <TableHead>{children}</TableHead>,
+  td: ({ children }) => <TableCell>{children}</TableCell>,
 };
 
 const MessageMarkdown = memo(function MessageMarkdown({
