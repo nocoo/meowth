@@ -50,9 +50,7 @@ export default function AgentPicker({
       </SelectTrigger>
       <SelectContent className="chat-agent-menu" align="start" collisionPadding={12}>
         <SelectGroup>
-          <SelectLabel className="px-3 pt-2.5 pb-2 text-xs font-medium">
-            Choose an agent
-          </SelectLabel>
+          <SelectLabel>Choose an agent</SelectLabel>
           {agents
             .filter((agent) => agent.installed)
             .map((agent) => {
@@ -65,13 +63,13 @@ export default function AgentPicker({
                   textValue={name}
                   aria-labelledby={`${pickerId}-${agent.type}-name`}
                   aria-describedby={`${pickerId}-${agent.type}-description`}
-                  className="chat-agent-option rounded-xl px-3 py-3"
+                  className="chat-agent-option py-2"
                 >
                   <span className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-basalt-border/60 bg-basalt-secondary text-basalt-foreground">
-                      <Icon className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden="true" />
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-basalt-md border border-basalt-border/60 bg-basalt-secondary text-basalt-foreground">
+                      <Icon className="size-basalt-icon-lg" strokeWidth={1.5} aria-hidden="true" />
                     </span>
-                    <span className="flex min-w-0 flex-col gap-0.5">
+                    <span className="flex min-w-0 flex-col gap-1">
                       <span id={`${pickerId}-${agent.type}-name`} className="text-sm font-medium">
                         {name}
                       </span>
@@ -87,7 +85,7 @@ export default function AgentPicker({
               );
             })}
         </SelectGroup>
-        <div className="mx-2 mt-1 space-y-1 border-t border-basalt-border/60 px-1 pt-3 pb-2 text-[11px] leading-4 text-basalt-muted-foreground">
+        <div className="mx-2 mt-1 space-y-1 border-t border-basalt-border/60 px-1 pt-3 pb-2 text-basalt-xs leading-4 text-basalt-muted-foreground">
           <p>Uses each agent's configured model.</p>
           {hasMessages ? <p>Switching agents starts a new chat.</p> : null}
         </div>

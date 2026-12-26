@@ -23,7 +23,7 @@ const SKELETON_COLS = ['backend', 'status', 'model', 'started', 'thread'] as con
 
 export default function SessionsListSkeleton() {
   return (
-    <LayerCard padding="none" outlined className="overflow-x-auto">
+    <LayerCard padding="none" outlined>
       <div data-slot="table-container" className="relative w-full overflow-x-auto">
         <Table className="whitespace-nowrap">
           <TableHeader>

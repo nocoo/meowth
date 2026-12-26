@@ -21,7 +21,7 @@ export default function MessageList({ turns, agentName, onRetry }: MessageListPr
         />
         <div className="space-y-3">
           <h3
-            className="text-[26px] font-semibold leading-tight tracking-[-0.035em] sm:text-[34px]"
+            className="text-basalt-3xl font-semibold leading-basalt-tight tracking-tight"
             data-slot="chat-empty-hint"
           >
             What can we work on?
@@ -41,10 +41,10 @@ export default function MessageList({ turns, agentName, onRetry }: MessageListPr
         const canRetry = last && turn.status !== 'streaming' && turn.status !== 'completed';
         return (
           <article key={turn.id} aria-label={`Turn ${index + 1}`} className="min-w-0 space-y-7">
-            <ChatBubble variant="user" className="max-w-[90%] text-basalt-base sm:max-w-[85%]">
+            <ChatBubble variant="user" className="max-w-11/12 text-basalt-base sm:max-w-5/6">
               <MessageText
                 content={turn.userPrompt}
-                className="font-basalt-sans text-[15px] leading-6"
+                className="font-basalt-sans text-basalt-lg leading-6"
               />
             </ChatBubble>
             <AgentResponse

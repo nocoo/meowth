@@ -108,7 +108,7 @@ describe('ansiToReactNodes', () => {
     const nodes = ansiToReactNodes(`${ESC}[31;42;7mX${ESC}[0m`);
     const { container } = render(<div>{nodes}</div>);
     const span = container.querySelector('span');
-    expect(span?.className).toContain('text-basalt-heatmap-green-4');
+    expect(span?.className).toContain('text-basalt-success');
     expect(span?.className).toContain('bg-basalt-danger-tint');
   });
 

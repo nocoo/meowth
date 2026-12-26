@@ -5,8 +5,8 @@ export default function ChatSkeleton() {
     <div className="flex h-full min-h-0 flex-1" data-slot="chat-skeleton" aria-busy="true">
       <div className="hidden w-56 shrink-0 space-y-4 border-r border-basalt-border/50 p-4 min-[1100px]:block">
         <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-10 w-full rounded-xl" />
-        <Skeleton className="h-9 w-full rounded-xl" />
+        <Skeleton className="h-9 w-full" />
+        <Skeleton className="h-9 w-full" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex h-16 items-center gap-3 px-6">
@@ -19,7 +19,7 @@ export default function ChatSkeleton() {
             <Skeleton className="h-9 w-56 max-w-full" />
             <Skeleton className="h-4 w-44" />
           </div>
-          <Skeleton className="h-32 w-full rounded-3xl" data-slot="skeleton-composer" />
+          <Skeleton className="h-32 w-full rounded-basalt-xl" data-slot="skeleton-composer" />
         </div>
       </div>
     </div>

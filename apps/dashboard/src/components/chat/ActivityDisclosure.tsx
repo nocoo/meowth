@@ -29,14 +29,14 @@ export default function ActivityDisclosure({
           variant="ghost"
           size="sm"
           aria-label={label}
-          className="group -ml-2 h-auto min-h-9 max-w-full justify-start gap-2 px-2 py-1.5 text-left font-normal text-basalt-muted-foreground hover:text-basalt-foreground"
+          className="group -ml-2 max-w-full justify-start font-normal"
         >
           <Icon
             className={`h-4 w-4 shrink-0 ${busy ? 'animate-pulse motion-reduce:animate-none' : ''}`}
             strokeWidth={1.5}
             aria-hidden="true"
           />
-          <span className="min-w-0 truncate text-[13px]">{label}</span>
+          <span className="min-w-0 truncate text-basalt-md">{label}</span>
           {description ? (
             <span className="hidden min-w-0 truncate text-xs opacity-80 sm:inline">
               {description}

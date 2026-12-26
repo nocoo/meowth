@@ -1,4 +1,4 @@
-import { Button } from '@nocoo/basalt/components/button';
+import { Button, LinkButton } from '@nocoo/basalt/components/button';
 import { ArrowUpRight, Bot, RotateCcw } from '@nocoo/basalt/icons';
 import { Link } from 'react-router';
 import CopyButton from '@/components/CopyButton';
@@ -67,8 +67,8 @@ export default function AgentResponse({
 
   return (
     <section aria-label={`${agentName} response`} className="min-w-0 space-y-3">
-      <div className="flex items-center gap-2 text-[13px] font-medium text-basalt-foreground">
-        <span className="flex h-6 w-6 items-center justify-center rounded-lg border border-basalt-border/60">
+      <div className="flex items-center gap-2 text-basalt-md font-medium text-basalt-foreground">
+        <span className="flex h-6 w-6 items-center justify-center rounded-basalt-sm border border-basalt-border/60">
           <Bot className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
         </span>
         {agentName}
@@ -124,7 +124,7 @@ export default function AgentResponse({
           ) : null}
         </div>
         {!streaming ? (
-          <div className="-ml-2 flex flex-wrap items-center gap-0.5">
+          <div className="-ml-2 flex flex-wrap items-center gap-1">
             {responseText ? (
               <CopyButton text={responseText} label="Copy response" iconOnly />
             ) : null}
@@ -135,20 +135,15 @@ export default function AgentResponse({
               </Button>
             ) : null}
             {sessionId ? (
-              <Button
-                asChild
+              <LinkButton
+                href={`/sessions/${sessionId}`}
                 variant="ghost"
                 size="icon-sm"
-                className="text-basalt-muted-foreground"
+                aria-label="Session details"
+                title="Session details"
               >
-                <Link
-                  to={`/sessions/${sessionId}`}
-                  aria-label="Session details"
-                  title="Session details"
-                >
-                  <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-                </Link>
-              </Button>
+                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+              </LinkButton>
             ) : null}
           </div>
         ) : null}

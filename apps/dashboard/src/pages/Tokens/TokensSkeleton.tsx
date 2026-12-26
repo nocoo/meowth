@@ -22,7 +22,7 @@ const SKELETON_COLS = ['name', 'prefix', 'created', 'last_used', 'action'] as co
 
 export default function TokensSkeleton() {
   return (
-    <LayerCard padding="none" outlined className="overflow-x-auto">
+    <LayerCard padding="none" outlined>
       <div data-slot="table-container" className="relative w-full overflow-x-auto">
         <Table className="whitespace-nowrap">
           <TableHeader>

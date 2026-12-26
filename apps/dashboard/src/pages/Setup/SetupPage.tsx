@@ -65,12 +65,7 @@ export default function SetupPage() {
             </LoginProviderButton>
             <div className="pt-1 text-center">
               <p className="text-basalt-muted-foreground text-xs">Don't have a token yet?</p>
-              <Button
-                type="button"
-                variant="link"
-                className="h-auto text-xs"
-                onClick={() => vm.setMode('mint')}
-              >
+              <Button type="button" variant="link" size="sm" onClick={() => vm.setMode('mint')}>
                 I have a setup-code instead
               </Button>
             </div>
@@ -103,12 +98,7 @@ export default function SetupPage() {
               <Notice variant="info">{vm.mintDisabledReason}</Notice>
             ) : null}
             <div className="pt-1 text-center">
-              <Button
-                type="button"
-                variant="link"
-                className="h-auto text-xs"
-                onClick={() => vm.setMode('token')}
-              >
+              <Button type="button" variant="link" size="sm" onClick={() => vm.setMode('token')}>
                 Back to "I already have a token"
               </Button>
             </div>

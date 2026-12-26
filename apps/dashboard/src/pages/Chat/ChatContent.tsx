@@ -1,8 +1,7 @@
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@nocoo/basalt';
-import { Button } from '@nocoo/basalt/components/button';
+import { SidebarDrawer } from '@nocoo/basalt';
+import { Button, LinkButton } from '@nocoo/basalt/components/button';
 import { ArrowDown, Bot, CornerDownLeft, PanelLeft, SquarePen } from '@nocoo/basalt/icons';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
 import { ChatComposer } from '@/components/chat/ChatComposer';
 import { ChatHeader } from '@/components/chat/ChatHeader';
 import { EmptyState } from '@/components/EmptyState';
@@ -53,9 +52,9 @@ export default function ChatContent({ vm }: ChatContentProps) {
           title="No agents installed"
           description="Connect a local coding agent to start a conversation."
           action={
-            <Button asChild size="sm" variant="outline">
-              <Link to="/agents">View agents</Link>
-            </Button>
+            <LinkButton href="/agents" size="sm" variant="outline">
+              View agents
+            </LinkButton>
           }
         />
       </div>
@@ -65,22 +64,16 @@ export default function ChatContent({ vm }: ChatContentProps) {
   return (
     <div className="chat-workspace flex h-full min-h-0 flex-1" data-slot="chat-shell">
       {compact ? (
-        <Sheet open={inboxOpen} onOpenChange={setInboxOpen}>
-          <SheetContent
-            side="left"
-            className="w-72 max-w-[85vw] p-0"
-            onCloseAutoFocus={(event) => {
-              event.preventDefault();
-              inboxTrigger.current?.focus();
-            }}
-          >
-            <SheetTitle className="sr-only">Conversations</SheetTitle>
-            <SheetDescription className="sr-only">
-              Search, switch, or start a conversation
-            </SheetDescription>
-            <ChatSidebar vm={vm} onNavigate={() => setInboxOpen(false)} />
-          </SheetContent>
-        </Sheet>
+        <SidebarDrawer
+          open={inboxOpen}
+          onOpenChange={setInboxOpen}
+          returnFocusRef={inboxTrigger}
+          showCloseButton
+          title="Conversations"
+          description="Search, switch, or start a conversation"
+        >
+          <ChatSidebar vm={vm} onNavigate={() => setInboxOpen(false)} />
+        </SidebarDrawer>
       ) : showSidebar ? (
         <aside
           id="chat-conversations"
@@ -110,14 +103,13 @@ export default function ChatContent({ vm }: ChatContentProps) {
               aria-expanded={compact ? inboxOpen : sidebarOpen}
               aria-controls={showSidebar ? 'chat-conversations' : undefined}
               title={showSidebar ? 'Hide conversations' : 'Show conversations'}
-              className="text-basalt-muted-foreground"
               onClick={() => (compact ? setInboxOpen(true) : setSidebarOpen((open) => !open))}
             >
-              <PanelLeft className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden="true" />
+              <PanelLeft strokeWidth={1.5} aria-hidden="true" />
             </Button>
           }
         >
-          <span className="hidden items-center gap-1.5 px-2 text-xs text-basalt-muted-foreground sm:inline-flex">
+          <span className="hidden items-center gap-2 px-2 text-basalt-sm text-basalt-muted-foreground sm:inline-flex">
             {streaming ? (
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-basalt-primary motion-reduce:animate-none" />
             ) : null}
@@ -129,10 +121,9 @@ export default function ChatContent({ vm }: ChatContentProps) {
               size="icon-sm"
               aria-label="New chat"
               title="New chat"
-              className="text-basalt-muted-foreground"
               onClick={vm.newChat}
             >
-              <SquarePen className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden="true" />
+              <SquarePen strokeWidth={1.5} aria-hidden="true" />
             </Button>
           ) : null}
         </ChatHeader>
@@ -145,8 +136,7 @@ export default function ChatContent({ vm }: ChatContentProps) {
               aria-live="polite"
               aria-relevant="additions text"
               aria-busy={streaming}
-              className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:px-8"
-              data-slot="chat-message-area"
+              className="chat-message-area min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:px-8"
               onScroll={(event) => {
                 const element = event.currentTarget;
                 following.current =
@@ -163,9 +153,9 @@ export default function ChatContent({ vm }: ChatContentProps) {
             </div>
             {showLatest ? (
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
-                className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-basalt-card px-3 shadow-basalt-card"
+                className="absolute bottom-3 left-1/2 -translate-x-1/2"
                 onClick={() => {
                   following.current = true;
                   setShowLatest(false);
@@ -201,7 +191,7 @@ export default function ChatContent({ vm }: ChatContentProps) {
                   <span className="hidden sm:inline">· Shift+Enter for a new line</span>
                 </span>
               </div>
-              <p className="mt-3 text-center text-[11px] text-basalt-muted-foreground">
+              <p className="mt-3 text-center text-basalt-xs text-basalt-muted-foreground">
                 {empty
                   ? 'Code, ideas, and everything in between.'
                   : `${agentName} · Follow-up messages keep the conversation in context.`}

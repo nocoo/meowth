@@ -159,9 +159,11 @@ function SessionEndedFooter({ envelope }: SessionEndedFooterProps) {
   return (
     <div
       data-bubble-kind="session-ended"
-      className="mt-1 flex items-start gap-1.5 text-xs leading-5 text-basalt-muted-foreground tabular-nums"
+      className="mt-1 flex items-start gap-2 text-xs leading-5 text-basalt-muted-foreground tabular-nums"
     >
-      <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+      <span className="flex h-5 shrink-0 items-center">
+        <Icon className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+      </span>
       <MessageText content={label} className="font-basalt-sans text-xs leading-5" />
     </div>
   );
@@ -207,7 +209,7 @@ function MessageEnvelope({ envelope, expanded = false, fullOutput = false }: Mes
           {toolUse ? 'Input' : label}
         </p>
         <div
-          className={`max-h-80 overflow-auto overscroll-contain ${thinking ? 'pr-2' : 'rounded-xl border border-basalt-border/60 bg-basalt-secondary/50 p-3'}`}
+          className={`max-h-80 overflow-auto overscroll-contain ${thinking ? 'pr-2' : 'rounded-basalt-md border border-basalt-border/60 bg-basalt-secondary/50 p-3'}`}
         >
           <TruncatedText
             content={content}

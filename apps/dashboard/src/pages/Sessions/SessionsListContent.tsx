@@ -46,7 +46,7 @@ export default function SessionsListContent({ sessions }: SessionsListContentPro
     );
   }
   return (
-    <LayerCard padding="none" outlined className="overflow-x-auto">
+    <LayerCard padding="none" outlined>
       <div data-slot="table-container" className="relative w-full overflow-x-auto">
         <Table className="whitespace-nowrap">
           <TableHeader>

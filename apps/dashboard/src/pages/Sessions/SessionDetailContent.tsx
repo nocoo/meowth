@@ -12,7 +12,7 @@ export interface SessionDetailContentProps {
 export default function SessionDetailContent({ session, messages }: SessionDetailContentProps) {
   return (
     <div className="chat-reading-column mx-auto min-w-0 w-full space-y-8">
-      <LayerCard outlined padding="none" className="space-y-3 p-4 sm:p-6">
+      <LayerCard outlined className="space-y-3">
         {session.thread_name ? (
           <h2 className="break-words text-base font-semibold">{session.thread_name}</h2>
         ) : null}

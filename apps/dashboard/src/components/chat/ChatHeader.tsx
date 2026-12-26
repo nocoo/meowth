@@ -11,7 +11,7 @@ export function ChatHeader({ title, leading, className, children, ...props }: Ch
     <header className={cn('flex min-w-0 items-center', className)} {...props}>
       {leading}
       <div className="min-w-0 flex-1">{title}</div>
-      <div className="flex shrink-0 items-center gap-basalt-space-xs">{children}</div>
+      <div className="flex shrink-0 items-center gap-basalt-space-sm">{children}</div>
     </header>
   );
 }
