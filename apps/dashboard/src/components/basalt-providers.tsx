@@ -1,7 +1,7 @@
 import { LinkProvider, Toaster, TooltipProvider } from '@nocoo/basalt';
 import { AccentProvider } from '@nocoo/basalt/providers/accent';
 import { ThemeProvider } from '@nocoo/basalt/providers/theme';
-import type { ReactNode } from 'react';
+import { type AnchorHTMLAttributes, forwardRef, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { THEME_STORAGE_KEY } from '@/lib/theme-init';
 
@@ -9,28 +9,27 @@ export const MEOWTH_ACCENT = {
   primary: { light: '217 91% 60%', dark: '217 91% 65%' },
 } as const;
 
-export function AppLink({
-  href,
-  className,
-  children,
-}: {
+export interface AppLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> {
   href: string;
-  className?: string;
-  children?: ReactNode;
-}) {
+}
+
+export const AppLink = forwardRef<HTMLAnchorElement, AppLinkProps>(function AppLink(
+  { href, children, ...props },
+  ref,
+) {
   if (/^(https?:|mailto:|tel:)/.test(href)) {
     return (
-      <a href={href} className={className}>
+      <a ref={ref} href={href} {...props}>
         {children}
       </a>
     );
   }
   return (
-    <Link to={href} className={className}>
+    <Link ref={ref} to={href} {...props}>
       {children}
     </Link>
   );
-}
+});
 
 export function BasaltRouteProviders({ children }: { children: ReactNode }) {
   return <LinkProvider render={AppLink}>{children}</LinkProvider>;

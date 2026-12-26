@@ -62,6 +62,7 @@ function AppShellInner() {
           }
           breadcrumbs={[{ href: '/', label: 'Meowth' }]}
           title={current?.label}
+          titleAs={pathname === '/chat' ? 'h1' : 'span'}
           actions={
             <>
               <ProjectLinks github="nocoo/meowth" hexly="meowth" name="Meowth" />
