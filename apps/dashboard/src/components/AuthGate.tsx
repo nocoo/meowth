@@ -26,7 +26,7 @@ type AuthPhase = 'probing' | 'ok' | 'unreachable';
 
 function DaemonUnreachable({ onRetry }: { onRetry: () => void }) {
   return (
-    <main className="bg-basalt-background text-basalt-foreground flex min-h-screen items-center justify-center p-6">
+    <main className="bg-basalt-background text-basalt-foreground flex min-h-dvh items-center justify-center p-6">
       <LayerCard className="w-full max-w-md space-y-3" padding="lg">
         <h1 className="text-xl font-semibold">Daemon unreachable</h1>
         <p className="text-basalt-muted-foreground text-sm">

@@ -22,9 +22,9 @@ export default function SettingsPage() {
         title={<span id="settings-heading">Settings</span>}
       />
       <LayerCard outlined padding="lg" className="max-w-3xl space-y-4">
-        <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-[10rem_1fr]">
+        <dl className="grid min-w-0 grid-cols-1 gap-2 text-sm sm:grid-cols-[10rem_minmax(0,1fr)]">
           <dt className="text-basalt-muted-foreground">Dashboard build</dt>
-          <dd className="font-mono">{vm.version}</dd>
+          <dd className="min-w-0 break-words font-mono">{vm.version}</dd>
         </dl>
         {vm.status.kind === 'loading' ? (
           <SettingsSkeleton />

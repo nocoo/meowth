@@ -57,7 +57,7 @@ export default function OverviewContent({ data }: OverviewContentProps) {
         />
       </StatGrid>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="grid min-w-0 grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <section className="min-w-0 space-y-3" aria-label="Recent activity">
           <SectionRule
             title="Recent activity"
@@ -126,7 +126,7 @@ export default function OverviewContent({ data }: OverviewContentProps) {
             ) : (
               <ul className="divide-y divide-basalt-border/60">
                 {agents.map((agent) => (
-                  <li key={agent.type} className="flex items-center gap-3 px-4 py-3">
+                  <li key={agent.type} className="flex min-w-0 items-center gap-3 px-4 py-3">
                     <Bot
                       className="h-4 w-4 shrink-0 text-basalt-muted-foreground"
                       strokeWidth={1.5}

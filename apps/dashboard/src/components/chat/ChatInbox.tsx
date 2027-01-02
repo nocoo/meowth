@@ -24,7 +24,7 @@ export function ChatInbox({ items, activeId, onSelect, className, ...props }: Ch
             type="button"
             variant="ghost"
             aria-current={item.id === activeId ? 'page' : undefined}
-            className="w-full flex-col items-start justify-start gap-1 text-left font-normal"
+            className="min-w-0 w-full flex-col items-start justify-start gap-1 text-left font-normal"
             onClick={() => onSelect(item.id)}
           >
             <span className="block w-full truncate text-basalt-base font-medium">{item.title}</span>

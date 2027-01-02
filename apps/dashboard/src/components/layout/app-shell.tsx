@@ -7,17 +7,15 @@ import {
 } from '@nocoo/basalt/components/app-shell';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
-import { useIsMobile } from '@/hooks/use-mobile';
 import { activeNavItem } from '@/lib/navigation';
-import { cn } from '@/lib/utils';
 import { MobileNavProvider, useMobileNav } from './mobile-nav-context';
 import { Sidebar } from './sidebar';
 
 function AppShellInner() {
-  const isMobile = useIsMobile();
   const { mobileOpen, setMobileOpen } = useMobileNav();
   const { pathname } = useLocation();
   const current = activeNavItem(pathname);
+  const isChat = pathname === '/chat';
   const menuTriggerRef = useRef<HTMLButtonElement | null>(null);
   const drawerId = useId();
 
@@ -26,43 +24,38 @@ function AppShellInner() {
     setMobileOpen(false);
   }, [pathname, setMobileOpen]);
 
-  useEffect(() => {
-    if (!isMobile) setMobileOpen(false);
-  }, [isMobile, setMobileOpen]);
-
   return (
-    <BasaltAppShell>
+    <BasaltAppShell layout={isChat ? 'workspace' : 'responsive'}>
       <AppSkipLink>Skip to main content</AppSkipLink>
-      {!isMobile && <Sidebar />}
+      <div className="hidden shrink-0 md:flex">
+        <Sidebar />
+      </div>
 
-      {isMobile && (
-        <SidebarDrawer
-          id={drawerId}
-          open={mobileOpen}
-          onOpenChange={setMobileOpen}
-          returnFocusRef={menuTriggerRef}
-          title="Navigation"
-          description="Browse Meowth pages"
-        >
-          <Sidebar mobile onDismiss={() => setMobileOpen(false)} />
-        </SidebarDrawer>
-      )}
+      <SidebarDrawer
+        id={drawerId}
+        open={mobileOpen}
+        onOpenChange={setMobileOpen}
+        returnFocusRef={menuTriggerRef}
+        title="Navigation"
+        description="Browse Meowth pages"
+      >
+        <Sidebar mobile onDismiss={() => setMobileOpen(false)} />
+      </SidebarDrawer>
 
       <AppMain>
         <AppHeader
           leading={
-            isMobile ? (
-              <AppHeaderMenuButton
-                ref={menuTriggerRef}
-                aria-controls={drawerId}
-                aria-expanded={mobileOpen}
-                onClick={() => setMobileOpen(true)}
-              />
-            ) : null
+            <AppHeaderMenuButton
+              ref={menuTriggerRef}
+              className="md:hidden"
+              aria-controls={drawerId}
+              aria-expanded={mobileOpen}
+              onClick={() => setMobileOpen(true)}
+            />
           }
           breadcrumbs={[{ href: '/', label: 'Meowth' }]}
           title={current?.label}
-          titleAs={pathname === '/chat' ? 'h1' : 'span'}
+          titleAs={isChat ? 'h1' : 'span'}
           actions={
             <>
               <ProjectLinks github="nocoo/meowth" hexly="meowth" name="Meowth" />
@@ -70,16 +63,9 @@ function AppShellInner() {
             </>
           }
         />
-        <div className="flex min-h-0 flex-1 flex-col px-basalt-space-lg pb-basalt-space-lg md:px-basalt-layout-sm md:pb-basalt-layout-sm">
-          <ContentIsland
-            className={cn(
-              'h-full w-full',
-              pathname === '/chat' ? 'flex flex-col overflow-hidden p-0 md:p-0' : undefined,
-            )}
-          >
-            <Outlet />
-          </ContentIsland>
-        </div>
+        <ContentIsland className={isChat ? 'flex flex-col p-0 md:p-0 lg:px-0' : undefined}>
+          <Outlet />
+        </ContentIsland>
       </AppMain>
     </BasaltAppShell>
   );

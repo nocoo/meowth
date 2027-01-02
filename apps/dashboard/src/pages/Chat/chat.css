@@ -157,7 +157,7 @@
   }
 
   .chat-footer {
-    padding-bottom: max(var(--basalt-space-card-sm), env(safe-area-inset-bottom));
+    padding-bottom: var(--basalt-space-card-sm);
   }
 }
 
