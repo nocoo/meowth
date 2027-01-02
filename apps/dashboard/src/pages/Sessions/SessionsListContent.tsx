@@ -62,10 +62,7 @@ export default function SessionsListContent({ sessions }: SessionsListContentPro
             {sessions.map((session) => (
               <TableRow key={session.id}>
                 <TableCell className="font-medium">
-                  <Link
-                    to={`/sessions/${session.id}`}
-                    className="text-basalt-primary hover:underline"
-                  >
+                  <Link to={`/sessions/${session.id}`} className="text-basalt-link hover:underline">
                     {displayLabel(session.backend_type)}
                   </Link>
                 </TableCell>

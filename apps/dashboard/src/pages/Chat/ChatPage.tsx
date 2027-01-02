@@ -11,7 +11,7 @@ export default function ChatPage() {
   return (
     <section
       aria-labelledby="chat-heading"
-      className="flex h-full min-h-0 flex-1 flex-col"
+      className="flex h-full min-h-0 flex-1 flex-col overflow-hidden"
       data-slot="chat-page"
     >
       <h2 id="chat-heading" className="sr-only">

@@ -17,9 +17,9 @@ export default function OverviewSkeleton() {
           <StatCard key={card.key} title={card.title} loading />
         ))}
       </StatGrid>
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         {['activity', 'availability'].map((key) => (
-          <div key={key} className="space-y-3">
+          <div key={key} className="min-w-0 space-y-3">
             <Skeleton className="h-8 w-36" />
             <LayerCard outlined>
               <LayerCard.Loading />

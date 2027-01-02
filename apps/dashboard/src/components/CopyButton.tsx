@@ -34,7 +34,6 @@ export default function CopyButton({
               : label
           : undefined
       }
-      className="shrink-0"
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);

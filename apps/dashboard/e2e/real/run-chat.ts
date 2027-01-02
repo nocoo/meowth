@@ -299,7 +299,10 @@ async function checkAgent(agent: Agent, base: string, bearer: string, browser: B
     }
     await third.article.evaluate(async (element) => {
       await Promise.allSettled(
-        element.getAnimations({ subtree: true }).map((animation) => animation.finished),
+        element
+          .getAnimations({ subtree: true })
+          .filter((animation) => animation.timeline === document.timeline)
+          .map((animation) => animation.finished),
       );
     });
     const outputBlocks = third.article.locator('[data-bubble-kind="tool-result"]');

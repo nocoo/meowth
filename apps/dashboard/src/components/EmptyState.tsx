@@ -30,7 +30,7 @@ export function EmptyState({
           <Icon
             className={cn(
               'h-10 w-10',
-              tone === 'error' ? 'text-basalt-danger' : 'text-basalt-primary',
+              tone === 'error' ? 'text-basalt-danger' : 'text-basalt-link',
             )}
             strokeWidth={1.5}
           />

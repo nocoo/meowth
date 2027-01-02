@@ -1,7 +1,7 @@
 import { SidebarDrawer } from '@nocoo/basalt';
 import { Button, LinkButton } from '@nocoo/basalt/components/button';
 import { ArrowDown, Bot, CornerDownLeft, PanelLeft, SquarePen } from '@nocoo/basalt/icons';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChatComposer } from '@/components/chat/ChatComposer';
 import { ChatHeader } from '@/components/chat/ChatHeader';
 import { EmptyState } from '@/components/EmptyState';
@@ -29,6 +29,10 @@ export default function ChatContent({ vm }: ChatContentProps) {
   const empty = vm.turns.length === 0;
   const showSidebar = !compact && sidebarOpen;
   const agentName = vm.selectedAgent ? displayLabel(vm.selectedAgent) : 'Assistant';
+
+  useEffect(() => {
+    if (!compact) setInboxOpen(false);
+  }, [compact]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: Changing conversations resets scroll ownership.
   useLayoutEffect(() => {
@@ -72,7 +76,9 @@ export default function ChatContent({ vm }: ChatContentProps) {
           title="Conversations"
           description="Search, switch, or start a conversation"
         >
-          <ChatSidebar vm={vm} onNavigate={() => setInboxOpen(false)} />
+          <div className="flex h-full min-h-0 flex-col pt-basalt-safe-top pb-basalt-safe-bottom ps-basalt-safe-left">
+            <ChatSidebar vm={vm} onNavigate={() => setInboxOpen(false)} />
+          </div>
         </SidebarDrawer>
       ) : showSidebar ? (
         <aside
