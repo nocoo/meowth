@@ -10,7 +10,7 @@
     },
     "apps/dashboard": {
       "name": "@meowth/dashboard",
-      "version": "0.7.11",
+      "version": "0.7.12",
       "dependencies": {
         "@meowth/shared": "workspace:*",
         "@nocoo/basalt": "^3.10.5",
@@ -42,7 +42,7 @@
     },
     "packages/shared": {
       "name": "@meowth/shared",
-      "version": "0.7.11",
+      "version": "0.7.12",
       "devDependencies": {
         "openapi-typescript": "7.13.0",
       },

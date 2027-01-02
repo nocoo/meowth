@@ -4,6 +4,18 @@ All notable changes to **Meowth** — the macOS coding-agent bridge — are reco
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.12] - 2027-01-02
+
+### Changed
+
+- Upgrade `@nocoo/basalt` to `^3.10.5` (`3.10.5`) and polish 6-Zone & mobile Safari layout (`viewport-fit=cover`, light/dark `theme-color`, L0 `html` background, responsive `AppShell` with `layout="workspace"` scoped to `/chat`, direct `ContentIsland`, CSS-first `Sidebar` + persistent `SidebarDrawer`, `min-h-dvh`, explicit `grid-cols-1` + `min-w-0` responsive grids, and `text-basalt-link` dark-mode contrast) (`ba27b45`, `#149`).
+- Migrate bare HTML controls and hand-rolled widgets to Basalt primitives and normalize spacing, padding, radii, and tokens (`0146194`, `3b33179`).
+- Split `S2: Lint` CI into parallel Bun and Go jobs and bump dashboard/security dependencies (`vite`, `@vitejs/plugin-react`, `react-router`, `@playwright/test`, `minimatch`, `js-yaml`) (`017366e`, `11c44ff`, `82ae550`, `9ac2eb2`).
+
+### Fixed
+
+- Forward ref and props in `AppLink`, align `AppHeader` heading semantics (`titleAs`), and filter `document.timeline` in real chat E2E animation waits for Basalt `ScrollTimeline` (`83fcbd5`, `ba27b45`).
+
 ## [0.7.11] - 2026-12-20
 
 ### Changed
